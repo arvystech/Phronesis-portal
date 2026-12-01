@@ -29,7 +29,9 @@ export function extractRows(response, keys) {
   let data = response?.data ?? response;
   for (let depth = 0; depth < 4 && data && !Array.isArray(data); depth += 1) {
     for (const key of keys) if (Array.isArray(data[key])) return data[key];
-    if (data.data && typeof data.data === 'object') data = data.data;
+    if (Array.isArray(data.result)) return data.result;
+    if (data.result && typeof data.result === 'object') data = data.result;
+    else if (data.data && typeof data.data === 'object') data = data.data;
     else break;
   }
   return Array.isArray(data) ? data : [];

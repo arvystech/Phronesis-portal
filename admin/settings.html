@@ -118,23 +118,28 @@
           </div>
 
           <!-- Academic Configuration Card -->
-          <div class="card p-6 bg-white rounded-2xl border border-gold/20 shadow-sm space-y-4">
-            <h3 class="text-base font-bold text-royal">Academic Session & Term</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="form-label text-xs font-semibold text-text-dark">Active Academic Year</label>
-                <input type="text" value="2025/2026" class="form-input w-full mt-1 p-2.5 rounded-xl border border-border text-sm" />
-              </div>
-              <div>
-                <label class="form-label text-xs font-semibold text-text-dark">Current Term</label>
-                <select class="form-input w-full mt-1 p-2.5 rounded-xl border border-border text-sm">
-                  <option selected>First Term</option>
-                  <option>Second Term</option>
-                  <option>Third Term</option>
-                </select>
-              </div>
+          <section class="card p-6 bg-white rounded-2xl border border-gold/20 shadow-sm space-y-5" aria-labelledby="academic-period-title">
+            <div><h3 id="academic-period-title" class="text-base font-bold text-royal">Results sessions and terms</h3><p class="text-xs text-text-soft mt-1">Create the periods used to group results, then choose the period for new score uploads.</p></div>
+            <div id="periodMessage" class="text-sm" role="status" aria-live="polite" hidden></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <form id="createSessionForm" class="space-y-2">
+                <label for="newSessionName" class="form-label text-xs font-semibold text-text-dark">Add academic session</label>
+                <div class="flex gap-2"><input id="newSessionName" type="text" required maxlength="40" placeholder="2027/2028" class="form-input min-w-0 flex-1 p-2.5 rounded-xl border border-border text-sm"><button class="btn-primary px-4 rounded-xl" type="submit">Add session</button></div>
+                <ul id="sessionList" class="space-y-1 text-sm text-text-soft" aria-label="Academic sessions"></ul>
+              </form>
+              <form id="createTermForm" class="space-y-2">
+                <label for="newTermName" class="form-label text-xs font-semibold text-text-dark">Add term</label>
+                <div class="flex gap-2"><input id="newTermName" type="text" required maxlength="40" placeholder="Second Term" class="form-input min-w-0 flex-1 p-2.5 rounded-xl border border-border text-sm"><button class="btn-primary px-4 rounded-xl" type="submit">Add term</button></div>
+                <ul id="termList" class="space-y-1 text-sm text-text-soft" aria-label="Terms"></ul>
+              </form>
             </div>
-          </div>
+            <form id="activePeriodForm" class="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] items-end gap-4 border-t border-border pt-5">
+              <div><label for="activeSession" class="form-label text-xs font-semibold text-text-dark">Active session</label><select id="activeSession" required class="form-input w-full mt-1 p-2.5 rounded-xl border border-border text-sm"><option value="">Loading sessions…</option></select></div>
+              <div><label for="activeTerm" class="form-label text-xs font-semibold text-text-dark">Active term</label><select id="activeTerm" required class="form-input w-full mt-1 p-2.5 rounded-xl border border-border text-sm"><option value="">Loading terms…</option></select></div>
+              <button id="saveActivePeriod" class="btn-primary py-2.5 px-6 rounded-xl" type="submit">Save active period</button>
+              <p id="activePeriodLabel" class="md:col-span-3 text-xs font-semibold text-royal" aria-live="polite"></p>
+            </form>
+          </section>
 
           <!-- Portal Settings Card -->
           <div class="card p-6 bg-white rounded-2xl border border-gold/20 shadow-sm space-y-4">
@@ -198,14 +203,7 @@
   </div>
 
   <script src="/admin/assets/js/toast.js"></script>
-  <script type="module">
-    import { requireAuth } from './assets/js/auth.js';
-    import { setupLayout } from './assets/js/layout.js';
-    document.addEventListener('DOMContentLoaded', async () => {
-      setupLayout('settings', 'Settings');
-      await requireAuth();
-    });
-  </script>
+  <script type="module" src="/admin/assets/js/pages/academic-periods.js"></script>
 </body>
 </html>
 

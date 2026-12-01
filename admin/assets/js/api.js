@@ -146,6 +146,7 @@ export const dashboardAPI = {
 
 // ── Students & Sub-resources (Live API) ────────────────────────────────────
 export const studentsAPI = {
+  registerAdmin: (data) => client.post('/admin/students', data),
   list: async (params) => {
     try {
       return await client.get('/admin/students', { params });
@@ -318,6 +319,15 @@ export const resultsAPI = {
   create: (data)      => client.post('/results', data),
   update: (id, data)  => client.put(`/results/${id}`, data),
   delete: (id)        => client.delete(`/results/${id}`),
+};
+
+export const academicPeriodsAPI = {
+  listSessions: () => client.get('/admin/results/sessions'),
+  createSession: (sessionName) => client.post('/admin/results/sessions', { sessionName }),
+  listTerms: () => client.get('/admin/results/terms'),
+  createTerm: (termName) => client.post('/admin/results/terms', { termName }),
+  activePeriod: () => client.get('/admin/results/active-period'),
+  setActivePeriod: (sessionId, termId) => client.put('/results/admin/active-period', { sessionId, termId }),
 };
 
 // ── Payments ───────────────────────────────────────────────────────────────

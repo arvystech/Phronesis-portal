@@ -2,12 +2,22 @@ const API_BASE = (window.location.hostname === 'localhost' || window.location.ho
   ? '/api-proxy'
   : 'https://api.phronesis-sunesis.com.ng';
 
+export function uploadUrl(filePath) {
+  if (!filePath) return '';
+  const raw = String(filePath).trim();
+  if (!raw || ['null', 'undefined', 'false'].includes(raw.toLowerCase())) return '';
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (raw.startsWith(`${API_BASE}/uploads/`)) return raw;
+  const filename = raw.replace(/^\/+/, '').replace(/^uploads\//i, '');
+  return `${API_BASE}/uploads/${filename.split('/').map(encodeURIComponent).join('/')}`;
+}
+
 let csrfToken = null;
 
 async function request(path, { method = 'GET', body } = {}) {
   const headers = { Accept: 'application/json' };
   const verb = method.toUpperCase();
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (body !== undefined && !(body instanceof FormData)) headers['Content-Type'] = 'application/json';
   if (!['GET', 'HEAD', 'OPTIONS'].includes(verb)) {
     csrfToken ||= await fetchCsrf();
     if (csrfToken) headers['X-CSRF-Token'] = csrfToken;
@@ -16,7 +26,7 @@ async function request(path, { method = 'GET', body } = {}) {
     method: verb,
     credentials: 'include',
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
   });
   const responseCsrf = response.headers.get('X-CSRF-Token');
   if (responseCsrf) csrfToken = responseCsrf;
@@ -58,8 +68,9 @@ export const resultsAPI = {
   me: () => request('/results/auth/me'),
   logout: () => request('/results/auth/logout', { method: 'POST', body: {} }),
   listStudents: async (classId) => unwrap(await request(`/results/classes/${encodeURIComponent(classId)}/students`), ['students', 'items']) || [],
+  uploadStudentPassport: (classId, studentId, formData) => request(`/results/classes/${encodeURIComponent(classId)}/students/${encodeURIComponent(studentId)}/passport`, { method: 'POST', body: formData }),
   listSubjects: async (classId) => unwrap(await request(`/results/classes/${encodeURIComponent(classId)}/subjects`), ['subjects', 'items']) || [],
-  getScores: async (classId, studentId) => unwrap(await request(`/results/classes/${encodeURIComponent(classId)}/students/${encodeURIComponent(studentId)}/scores`), ['result', 'scores']) || [],
+  getScores: (classId, studentId) => request(`/results/classes/${encodeURIComponent(classId)}/students/${encodeURIComponent(studentId)}/scores`),
   saveScores: (classId, studentId, body) => request(`/results/classes/${encodeURIComponent(classId)}/students/${encodeURIComponent(studentId)}/scores`, { method: 'PUT', body }),
   standings: async (classId) => unwrap(await request(`/results/classes/${encodeURIComponent(classId)}/standings`), ['standings', 'results', 'students', 'items']) || [],
   studentResults: (classId, studentId) => request(`/results/classes/${encodeURIComponent(classId)}/students/${encodeURIComponent(studentId)}/results`),
@@ -88,17 +99,17 @@ export function classContext(me) {
   me = responseObject(me);
   const classObject = me?.class && typeof me.class === 'object' ? me.class : me?.assignedClass && typeof me.assignedClass === 'object' ? me.assignedClass : me?.assigned_class && typeof me.assigned_class === 'object' ? me.assigned_class : {};
   const teacher = me?.teacher && typeof me.teacher === 'object' ? me.teacher : me?.assignedTeacher && typeof me.assignedTeacher === 'object' ? me.assignedTeacher : me?.assigned_teacher && typeof me.assigned_teacher === 'object' ? me.assigned_teacher : {};
-  const period = me?.period && typeof me.period === 'object' ? me.period : me?.academicPeriod && typeof me.academicPeriod === 'object' ? me.academicPeriod : me?.academic_period && typeof me.academic_period === 'object' ? me.academic_period : {};
-  const session = me?.session && typeof me.session === 'object' ? me.session : me?.activeSession && typeof me.activeSession === 'object' ? me.activeSession : me?.active_session && typeof me.active_session === 'object' ? me.active_session : {};
-  const term = me?.term && typeof me.term === 'object' ? me.term : me?.activeTerm && typeof me.activeTerm === 'object' ? me.activeTerm : me?.active_term && typeof me.active_term === 'object' ? me.active_term : {};
+  const period = me?.period && typeof me.period === 'object' ? me.period : me?.academicPeriod && typeof me.academicPeriod === 'object' ? me.academicPeriod : me?.academic_period && typeof me.academic_period === 'object' ? me.academic_period : me?.activePeriod && typeof me.activePeriod === 'object' ? me.activePeriod : me?.active_period && typeof me.active_period === 'object' ? me.active_period : {};
+  const session = me?.session && typeof me.session === 'object' ? me.session : me?.activeSession && typeof me.activeSession === 'object' ? me.activeSession : me?.active_session && typeof me.active_session === 'object' ? me.active_session : period.session && typeof period.session === 'object' ? period.session : {};
+  const term = me?.term && typeof me.term === 'object' ? me.term : me?.activeTerm && typeof me.activeTerm === 'object' ? me.activeTerm : me?.active_term && typeof me.active_term === 'object' ? me.active_term : period.term && typeof period.term === 'object' ? period.term : {};
   return {
     classId: valueOf(me, 'classId', 'class_id', 'assignedClassId', 'assigned_class_id') || valueOf(classObject, 'classId', 'class_id', 'id'),
     className: valueOf(me, 'className', 'class_name') || valueOf(classObject, 'className', 'class_name', 'name'),
     teacherName: valueOf(me, 'teacherName', 'teacher_name') || valueOf(teacher, 'name', 'fullName', 'full_name'),
     sessionId: valueOf(me, 'sessionId', 'session_id', 'activeSessionId', 'active_session_id') || valueOf(period, 'sessionId', 'session_id') || valueOf(session, 'sessionId', 'session_id', 'id'),
     termId: valueOf(me, 'termId', 'term_id', 'activeTermId', 'active_term_id') || valueOf(period, 'termId', 'term_id') || valueOf(term, 'termId', 'term_id', 'id'),
-    sessionName: valueOf(me, 'sessionName', 'session_name') || valueOf(session, 'name', 'sessionName', 'session_name'),
-    termName: valueOf(me, 'termName', 'term_name') || valueOf(term, 'name', 'termName', 'term_name'),
+    sessionName: valueOf(me, 'sessionName', 'session_name') || valueOf(period, 'sessionName', 'session_name') || valueOf(session, 'sessionName', 'session_name', 'name'),
+    termName: valueOf(me, 'termName', 'term_name') || valueOf(period, 'termName', 'term_name') || valueOf(term, 'termName', 'term_name', 'name'),
   };
 }
 
