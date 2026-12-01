@@ -8,6 +8,16 @@ const API_BASE_URL = (typeof window !== 'undefined' && (window.location.hostname
   ? '/api-proxy'
   : 'https://api.phronesis-sunesis.com.ng';
 
+export function uploadUrl(filePath) {
+  if (filePath == null) return '';
+  const raw = String(filePath).trim();
+  if (!raw || ['null', 'undefined', 'false'].includes(raw.toLowerCase())) return '';
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (raw.startsWith(`${API_BASE_URL}/uploads/`)) return raw;
+  const filename = raw.replace(/^\/+/, '').replace(/^uploads\//i, '');
+  return `${API_BASE_URL}/uploads/${filename.split('/').map(encodeURIComponent).join('/')}`;
+}
+
 let _cachedCsrf = null;
 
 /**
@@ -289,7 +299,7 @@ export const classesAPI = {
   get:         (id)        => client.get(`/classes/${id}`),
   getStudents: (id)        => client.get(`/classes/${id}/students`),
   create:      (data)      => client.post('/classes', data),
-  update:      (id, data)  => client.put(`/classes/${id}`, data),
+  update:      (id, data)  => client.patch(`/admin/classes/${id}`, data),
   updatePassword: (id, password) => client.patch(`/classes/${id}/password`, { password }),
   delete:      (id)        => client.delete(`/classes/${id}`),
 };

@@ -5,6 +5,7 @@ import { classesAPI, staffAPI } from '../api.js';
 const $ = (id) => document.getElementById(id);
 let classRecords = [];
 let teachers = [];
+let editingClass = null;
 
 document.addEventListener('DOMContentLoaded', () => {
   setupLayout('classes', 'Classes');
@@ -19,6 +20,8 @@ async function initialize() {
   $('createClassForm').addEventListener('submit', createClass);
   $('createClassModal').addEventListener('click', (event) => { if (event.target === $('createClassModal')) closeCreateModal(); });
   $('classesRows').addEventListener('click', handleClassAction);
+  document.querySelector('.classes-table thead tr th:nth-child(4)')?.remove();
+  createEditClassModal();
   $('closePasswordModal').addEventListener('click', closePasswordModal);
   $('cancelPasswordUpdate').addEventListener('click', closePasswordModal);
   $('updatePasswordForm').addEventListener('submit', updateClassPassword);
@@ -61,24 +64,34 @@ function renderClasses() {
     const className = firstValue(record, ['class_name', 'className', 'name', 'title']) || 'Unnamed class';
     const teacher = resolveTeacher(record);
     const teacherName = teacher ? fullName(teacher) : firstValue(record, ['teacher_name', 'teacherName', 'class_teacher_name', 'classTeacherName']) || 'Not assigned';
-    const email = teacher?.email || record.teacher_email || record.teacherEmail || '—';
     const initials = teacherName === 'Not assigned' ? '—' : teacherName.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
     const classId = firstValue(record, ['class_id', 'classId', 'id']);
-    return `<tr><td>${index + 1}</td><td><strong>${escapeHtml(className)}</strong></td><td><span class="class-teacher-chip"><span class="class-teacher-avatar">${escapeHtml(initials)}</span><strong>${escapeHtml(teacherName)}</strong></span></td><td class="class-contact">${escapeHtml(email)}</td><td><button class="classes-button classes-button-secondary" type="button" data-class-password="${escapeHtml(classId ?? '')}" data-class-name="${escapeHtml(className)}" ${classId == null ? 'disabled title="Class ID unavailable"' : ''}>Update password</button></td></tr>`;
+    return `<tr><td>${index + 1}</td><td><strong>${escapeHtml(className)}</strong></td><td><span class="class-teacher-chip"><span class="class-teacher-avatar">${escapeHtml(initials)}</span><strong>${escapeHtml(teacherName)}</strong></span></td><td><div class="classes-row-actions"><button class="classes-button classes-button-secondary" type="button" data-edit-class="${escapeHtml(classId ?? '')}" ${classId == null ? 'disabled title="Class ID unavailable"' : ''}>Edit details</button><button class="classes-button classes-button-secondary" type="button" data-class-password="${escapeHtml(classId ?? '')}" data-class-name="${escapeHtml(className)}" ${classId == null ? 'disabled title="Class ID unavailable"' : ''}>Update password</button></div></td></tr>`;
   }).join('');
   $('classesEmpty').hidden = classRecords.length > 0;
 }
 
 function populateTeachers() {
   const select = $('classTeacherSelect');
-  select.replaceChildren(new Option(teachers.length ? 'Select a teacher' : 'No teachers found', ''));
+  populateTeacherSelect(select, 'Select a teacher');
+  populateTeacherSelect($('editClassTeacherSelect'), 'Select a teacher');
+  select.disabled = !teachers.length;
+  $('editClassTeacherSelect').disabled = !teachers.length;
+}
+
+function populateTeacherSelect(select, placeholder) {
+  if (!select) return;
+  const isEditSelect = select.id === 'editClassTeacherSelect';
+  const emptyLabel = teachers.length
+    ? (isEditSelect ? 'No class teacher' : placeholder)
+    : 'No teachers found';
+  select.replaceChildren(new Option(emptyLabel, ''));
   teachers.forEach((teacher) => {
-    const id = firstValue(teacher, ['id', 'staff_id', 'staffId', 'staff_no']);
+    const id = firstValue(teacher, ['id', 'staff_id', 'staffId']);
     if (id == null) return;
     const details = [teacher.staff_no || teacher.staffNo, teacher.department].filter(Boolean).join(' · ');
     select.add(new Option(`${fullName(teacher)}${details ? ` — ${details}` : ''}`, String(id)));
   });
-  select.disabled = !teachers.length;
 }
 
 async function createClass(event) {
@@ -107,6 +120,12 @@ async function createClass(event) {
 }
 
 function handleClassAction(event) {
+  const editButton = event.target.closest('[data-edit-class]');
+  if (editButton) {
+    const record = classRecords.find((item) => String(firstValue(item, ['class_id', 'classId', 'id'])) === editButton.dataset.editClass);
+    if (record) openEditClassModal(record);
+    return;
+  }
   const button = event.target.closest('[data-class-password]');
   if (!button || !button.dataset.classPassword) return;
   $('passwordClassId').value = button.dataset.classPassword;
@@ -116,6 +135,69 @@ function handleClassAction(event) {
   $('passwordUpdateSuccess').hidden = true;
   $('updatePasswordModal').showModal();
   $('passwordInput').focus();
+}
+
+function createEditClassModal() {
+  if ($('editClassModal')) return;
+  const dialog = document.createElement('dialog');
+  dialog.id = 'editClassModal';
+  dialog.className = 'classes-modal';
+  dialog.setAttribute('aria-labelledby', 'editClassTitle');
+  dialog.innerHTML = `<form id="editClassForm" class="classes-modal-card"><header class="classes-modal-heading"><div><p class="classes-eyebrow">CLASS DETAILS</p><h2 id="editClassTitle">Edit class</h2><p>Update the class name, class teacher, or both.</p></div><button id="closeEditClass" class="classes-modal-close" type="button" aria-label="Close">×</button></header><input id="editClassId" type="hidden"><div class="classes-form-fields"><label for="editClassNameInput">Class name</label><input id="editClassNameInput" maxlength="100" required><label for="editClassTeacherSelect">Class teacher</label><select id="editClassTeacherSelect"><option value="">Loading teachers…</option></select></div><div id="editClassError" class="classes-alert" role="alert" hidden></div><footer class="classes-modal-actions"><button id="cancelEditClass" class="classes-button classes-button-secondary" type="button">Cancel</button><button id="saveEditClass" class="classes-button classes-button-primary" type="submit">Save changes</button></footer></form>`;
+  document.body.append(dialog);
+  dialog.querySelector('#closeEditClass').addEventListener('click', closeEditClassModal);
+  dialog.querySelector('#cancelEditClass').addEventListener('click', closeEditClassModal);
+  dialog.querySelector('#editClassForm').addEventListener('submit', saveClassDetails);
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) closeEditClassModal(); });
+}
+
+function openEditClassModal(record) {
+  editingClass = record;
+  $('editClassId').value = firstValue(record, ['class_id', 'classId', 'id']);
+  $('editClassNameInput').value = firstValue(record, ['class_name', 'className', 'name', 'title']) || '';
+  const teacherId = getTeacherId(record);
+  $('editClassTeacherSelect').value = teacherId == null ? '' : String(teacherId);
+  $('editClassError').hidden = true;
+  $('editClassModal').showModal();
+  $('editClassNameInput').focus();
+}
+
+function closeEditClassModal() { $('editClassModal').close(); }
+
+async function saveClassDetails(event) {
+  event.preventDefault();
+  if (!$('editClassForm').reportValidity()) return;
+  const button = $('saveEditClass');
+  button.disabled = true;
+  button.textContent = 'Saving…';
+  $('editClassError').hidden = true;
+  try {
+    const payload = {};
+    const nextName = $('editClassNameInput').value.trim();
+    const previousName = firstValue(editingClass, ['class_name', 'className', 'name', 'title']);
+    if (nextName !== previousName) payload.class_name = nextName;
+    const previousTeacherId = getTeacherId(editingClass);
+    const nextTeacherId = $('editClassTeacherSelect').value;
+    if (String(previousTeacherId ?? '') !== nextTeacherId) payload.teacher_id = nextTeacherId ? Number(nextTeacherId) : null;
+    if (!Object.keys(payload).length) {
+      $('editClassError').textContent = 'No class details have changed.';
+      $('editClassError').hidden = false;
+      return;
+    }
+    await classesAPI.update($('editClassId').value, payload);
+    closeEditClassModal();
+    editingClass = null;
+    await loadData();
+  } catch (error) {
+    const status = error.status || error.response?.status;
+    $('editClassError').textContent = status === 409
+      ? 'That class name is already in use. Choose a different name.'
+      : error.message || 'Could not update class details. Check the class name and teacher.';
+    $('editClassError').hidden = false;
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Save changes';
+  }
 }
 
 async function updateClassPassword(event) {

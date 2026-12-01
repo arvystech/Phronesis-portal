@@ -1,6 +1,6 @@
 import { requireAuth } from '../auth.js';
 import { setupLayout } from '../layout.js';
-import { studentsAPI, classesAPI } from '../api.js';
+import { studentsAPI, classesAPI, uploadUrl } from '../api.js';
 
 const $ = (id) => document.getElementById(id);
 let students = [];
@@ -9,6 +9,7 @@ let page = 1;
 let total = 0;
 let totalPages = 1;
 let searchTimer;
+const NAME_COLLATOR = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
 
 document.addEventListener('DOMContentLoaded', () => {
   setupLayout('students', 'Students');
@@ -22,9 +23,11 @@ async function initialize() {
   });
   $('studentClassFilter').addEventListener('change', () => { page = 1; loadStudents(); });
   $('studentStatusFilter').addEventListener('change', () => { page = 1; loadStudents(); });
-  $('previousStudentPage').addEventListener('click', () => { if (page > 1) { page -= 1; loadStudents(); } });
-  $('nextStudentPage').addEventListener('click', () => { if (page < totalPages) { page += 1; loadStudents(); } });
+  $('previousStudentPage').addEventListener('click', () => { if (page > 1) { page -= 1; renderStudents(); } });
+  $('nextStudentPage').addEventListener('click', () => { if (page < totalPages) { page += 1; renderStudents(); } });
   $('studentRows').addEventListener('click', handleRowAction);
+  $('studentRows').addEventListener('error', handleStudentPhotoError, true);
+  createStudentPhotoDialog();
   $('changeClassForm').addEventListener('submit', saveClassChange);
   $('closeChangeClass').addEventListener('click', closeClassModal);
   $('cancelChangeClass').addEventListener('click', closeClassModal);
@@ -58,10 +61,18 @@ async function loadStudents() {
       status: $('studentStatusFilter').value,
     };
     const studentResponse = await studentsAPI.list(params);
-    students = extractRecords(studentResponse, ['students', 'data', 'results']);
+    const firstPage = extractRecords(studentResponse, ['students', 'data', 'results']);
     const pagination = extractPagination(studentResponse);
+    const serverPages = Math.max(1, Number(pagination.totalPages ?? pagination.total_pages ?? Math.ceil(Number(pagination.total ?? firstPage.length) / (Number(pagination.limit) || params.limit))));
+    students = [...firstPage];
+    for (let start = 2; start <= serverPages; start += 4) {
+      const pageNumbers = Array.from({ length: Math.min(4, serverPages - start + 1) }, (_, index) => start + index);
+      const responses = await Promise.all(pageNumbers.map((pageNumber) => studentsAPI.list({ ...params, page: pageNumber })));
+      responses.forEach((response) => students.push(...extractRecords(response, ['students', 'data', 'results'])));
+    }
+    students = uniqueStudents(students).sort((left, right) => NAME_COLLATOR.compare(studentName(left), studentName(right)));
     total = Number(pagination.total ?? students.length);
-    totalPages = Math.max(1, Number(pagination.totalPages ?? Math.ceil(total / (Number(pagination.limit) || params.limit))));
+    totalPages = Math.max(1, Math.ceil(students.length / params.limit));
     page = Math.min(page, totalPages);
     renderStudents();
   } catch (error) {
@@ -136,7 +147,16 @@ function populateClassFilters() {
 
 function renderStudents() {
   $('studentCount').textContent = `${total.toLocaleString()} student${total === 1 ? '' : 's'}`;
-  $('studentRows').innerHTML = students.map((student, index) => renderRow(student, ((page - 1) * 50) + index)).join('');
+  const header = document.querySelector('.student-directory-table thead tr');
+  if (!header.querySelector('[data-photo-column]')) {
+    const photoHeading = document.createElement('th');
+    photoHeading.textContent = 'Photo';
+    photoHeading.dataset.photoColumn = 'true';
+    header.insertBefore(photoHeading, header.children[1]);
+  }
+  const firstIndex = (page - 1) * 50;
+  const pageStudents = students.slice(firstIndex, firstIndex + 50);
+  $('studentRows').innerHTML = pageStudents.map((student, index) => renderRow(student, firstIndex + index)).join('');
   $('studentEmpty').hidden = students.length > 0;
   $('studentPagination').hidden = totalPages <= 1;
   $('studentPageInfo').textContent = total ? `Page ${page} of ${totalPages} · ${((page - 1) * 50) + 1}-${Math.min(page * 50, total)} of ${total}` : 'No records';
@@ -144,15 +164,28 @@ function renderStudents() {
   $('nextStudentPage').disabled = page >= totalPages;
 }
 
+function uniqueStudents(records) {
+  const seen = new Set();
+  return records.filter((student) => {
+    const id = studentId(student);
+    const key = id === '' ? `${admissionNumber(student)}:${studentName(student)}` : String(id);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 function renderRow(student, index) {
   const id = studentId(student);
   const idValue = escapeHtml(id);
   const name = studentName(student);
   const status = first(student, ['status', 'admissionStatus', 'admission_status']) || 'Active';
+  const photo = uploadUrl(first(student, ['profile_pic', 'profilePic', 'studentPassport', 'student_passport'])) || '/admin/assets/images/avatars/default_student.png';
   const detailsHref = id === '' ? '#' : `/admin/student-edit?id=${encodeURIComponent(id)}`;
   const resultsHref = id === '' ? '#' : `/admin/student-results?studentId=${encodeURIComponent(id)}`;
   return `<tr>
     <td data-label="S/N">${index + 1}</td>
+    <td data-label="Photo"><button class="student-photo-expand" type="button" data-student-photo="${escapeHtml(photo)}" data-student-photo-name="${escapeHtml(name)}" aria-label="Expand ${escapeHtml(name)}’s photo"><img data-student-thumbnail src="${escapeHtml(photo)}" alt="${escapeHtml(name)}" loading="lazy"></button></td>
     <td data-label="Admission number"><strong>${escapeHtml(admissionNumber(student))}</strong></td>
     <td data-label="Student name">${escapeHtml(name)}</td>
     <td data-label="Class">${escapeHtml(className(student))}</td>
@@ -166,6 +199,15 @@ function renderRow(student, index) {
 }
 
 function handleRowAction(event) {
+  const photoButton = event.target.closest('[data-student-photo]');
+  if (photoButton) {
+    const image = $('expandedStudentPhoto');
+    image.src = photoButton.dataset.studentPhoto;
+    image.alt = photoButton.dataset.studentPhotoName;
+    $('expandedStudentPhotoName').textContent = photoButton.dataset.studentPhotoName;
+    $('studentPhotoModal').showModal();
+    return;
+  }
   const button = event.target.closest('[data-action="change-class"]');
   if (!button) return;
   $('changeClassStudentId').value = button.dataset.studentId;
@@ -173,6 +215,27 @@ function handleRowAction(event) {
   $('targetClass').value = '';
   $('changeClassError').hidden = true;
   $('changeClassModal').showModal();
+}
+
+function createStudentPhotoDialog() {
+  if ($('studentPhotoModal')) return;
+  const dialog = document.createElement('dialog');
+  dialog.id = 'studentPhotoModal';
+  dialog.className = 'student-photo-modal';
+  dialog.setAttribute('aria-labelledby', 'expandedStudentPhotoName');
+  dialog.innerHTML = `<div class="student-photo-modal-card"><header><h2 id="expandedStudentPhotoName"></h2><button class="student-icon-action" type="button" data-close-photo aria-label="Close expanded photo">×</button></header><img id="expandedStudentPhoto" alt=""></div>`;
+  document.body.append(dialog);
+  dialog.querySelector('[data-close-photo]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+}
+
+function handleStudentPhotoError(event) {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.hasAttribute('data-student-thumbnail')) return;
+  image.removeAttribute('data-student-thumbnail');
+  image.src = '/admin/assets/images/avatars/default_student.png';
+  const button = image.closest('[data-student-photo]');
+  if (button) button.dataset.studentPhoto = image.src;
 }
 
 function closeClassModal() { $('changeClassModal').close(); }

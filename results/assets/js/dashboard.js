@@ -83,7 +83,10 @@ function renderStudents() {
     const action = hasResult ? 'Edit scores' : 'Enter scores';
     const link = id !== '' ? `/results/scores?student=${encodeURIComponent(id)}` : '#';
     const passport = student.studentPassport || student.student_passport || student.passportPath || student.passport_path || (typeof student.passport === 'string' ? student.passport : '');
-    const profilePic = safeImageUrl(uploadUrl(student.profile_pic || student.profilePic || student.photo)) || '/admin/assets/images/avatars/default_student.png';
+    const profilePicUrl = safeImageUrl(uploadUrl(student.profile_pic || student.profilePic || student.photo)) || '/admin/assets/images/avatars/default_student.png';
+    const profilePic = student.profilePicUpdatedAt
+      ? `${profilePicUrl}${profilePicUrl.includes('?') ? '&' : '?'}v=${student.profilePicUpdatedAt}`
+      : profilePicUrl;
     const hasPassport = Boolean(passport || student.passportUploaded);
     return `<tr data-search-text="${escapeHtml(`${name} ${admission}`.toLowerCase())}" data-score-status="${isInProgress ? 'in-progress' : hasResult ? 'entered' : 'not-entered'}"><td data-label="S/N">${index + 1}</td><td data-label="Photo"><button class="student-photo-trigger" type="button" data-expand-photo="${escapeHtml(profilePic)}" data-photo-name="${escapeHtml(name)}" aria-label="Expand ${escapeHtml(name)}’s photo"><img data-profile-photo src="${escapeHtml(profilePic)}" alt="${escapeHtml(name)}" loading="lazy"></button></td><td data-label="Admission number"><span class="admission-chip">${escapeHtml(admission)}</span></td><td data-label="Student name"><strong>${escapeHtml(name)}</strong></td><td data-label="Result status">${badge}</td><td data-label="Action"><div class="student-actions"><a class="button button-primary" href="${link}" ${id === '' ? 'aria-disabled="true" tabindex="-1"' : ''}>${action} <span aria-hidden="true">→</span></a><button class="button button-secondary" type="button" data-upload-passport="${escapeHtml(id)}" data-student-name="${escapeHtml(name)}" data-passport="${escapeHtml(passport)}" ${id === '' ? 'disabled' : ''}>${hasPassport ? 'Update passport' : 'Upload passport'}</button></div></td></tr>`;
   }).join('');
@@ -230,10 +233,15 @@ async function savePassport() {
     const response = await resultsAPI.uploadStudentPassport(context.classId, studentId(selectedPassportStudent), formData);
     let body = response?.data ?? response;
     for (let depth = 0; depth < 3 && body?.data && typeof body.data === 'object'; depth += 1) body = body.data;
-    const imageUrl = body?.passportUrl || body?.passport_url || body?.passportPath || body?.passport_path || body?.student?.passport_path || body?.student?.studentPassport || body?.student?.student_passport;
+    const imageUrl = body?.passportUrl || body?.passport_url || body?.passportPath || body?.passport_path
+      || body?.profile_pic || body?.profilePic || body?.student?.profile_pic || body?.student?.profilePic
+      || body?.student?.passport_path || body?.student?.passportPath || body?.student?.studentPassport || body?.student?.student_passport;
     if (imageUrl) {
+      selectedPassportStudent.profile_pic = imageUrl;
+      selectedPassportStudent.profilePic = imageUrl;
       selectedPassportStudent.studentPassport = imageUrl;
       selectedPassportStudent.passport_path = imageUrl;
+      selectedPassportStudent.profilePicUpdatedAt = Date.now();
     }
     selectedPassportStudent.passportUploaded = true;
     setPassportMessage('Passport uploaded successfully.', false);

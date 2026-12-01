@@ -1,6 +1,6 @@
 import { requireAuth } from '../auth.js';
 import { setupLayout } from '../layout.js';
-import { studentsAPI, academicPeriodsAPI } from '../api.js';
+import { studentsAPI, academicPeriodsAPI, uploadUrl } from '../api.js';
 
 const $ = (id) => document.getElementById(id);
 let allResults = [];
@@ -67,7 +67,34 @@ function renderStudent(student) {
   $('uploadedStudentName').textContent = student.fullName || student.full_name || student.student_name || [student.firstName || student.first_name, student.middleName || student.middle_name, student.lastName || student.last_name].filter(Boolean).join(' ') || 'Unnamed student';
   $('uploadedStudentAdmission').textContent = student.admissionNumber || student.admission_number || student.registrationNumber || student.registration_number || '—';
   $('uploadedStudentClass').textContent = typeof classValue === 'object' ? classValue.class_name || classValue.className || classValue.name || '—' : classValue;
+  const photoUrl = uploadUrl(student.profile_pic || student.profilePic || student.studentPassport || student.student_passport) || '/admin/assets/images/avatars/default_student.png';
+  const photoCell = document.createElement('div');
+  photoCell.className = 'uploaded-student-photo';
+  photoCell.innerHTML = `<span>PHOTO</span><button type="button" id="expandUploadedStudentPhoto" aria-label="Expand ${escapeHtml($('uploadedStudentName').textContent)}’s photo"><img id="uploadedStudentPhoto" src="${escapeHtml(photoUrl)}" alt="${escapeHtml($('uploadedStudentName').textContent)}"></button>`;
+  $('uploadedStudentSummary').prepend(photoCell);
+  photoCell.querySelector('#uploadedStudentPhoto').addEventListener('error', (event) => {
+    event.currentTarget.src = '/admin/assets/images/avatars/default_student.png';
+  }, { once: true });
+  createPhotoDialog();
+  $('expandUploadedStudentPhoto').addEventListener('click', () => {
+    $('expandedUploadedStudentPhoto').src = $('uploadedStudentPhoto').src;
+    $('expandedUploadedStudentPhoto').alt = $('uploadedStudentPhoto').alt;
+    $('uploadedStudentPhotoName').textContent = $('uploadedStudentName').textContent;
+    $('uploadedStudentPhotoModal').showModal();
+  });
   $('uploadedStudentSummary').hidden = false;
+}
+
+function createPhotoDialog() {
+  if ($('uploadedStudentPhotoModal')) return;
+  const dialog = document.createElement('dialog');
+  dialog.id = 'uploadedStudentPhotoModal';
+  dialog.className = 'uploaded-student-photo-modal';
+  dialog.setAttribute('aria-labelledby', 'uploadedStudentPhotoName');
+  dialog.innerHTML = `<div class="uploaded-student-photo-modal-card"><header><h2 id="uploadedStudentPhotoName"></h2><button id="closeUploadedStudentPhoto" type="button" aria-label="Close expanded photo">×</button></header><img id="expandedUploadedStudentPhoto" alt=""></div>`;
+  document.body.append(dialog);
+  dialog.querySelector('#closeUploadedStudentPhoto').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
 }
 
 function renderResults(results) {
