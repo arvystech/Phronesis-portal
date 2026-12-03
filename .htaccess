@@ -9,6 +9,7 @@
 
   # Student CBT portal
   RewriteRule ^cbt/?$ cbt/index.html [L]
+  RewriteRule ^result-checker$ /result-checker/ [R=301,L,QSA]
   RewriteRule ^result-checker/result-checker\.html$ /result-checker/ [R=301,L,QSA]
   RewriteRule ^result-checker/?$ result-checker/result-checker.html [L,QSA]
 

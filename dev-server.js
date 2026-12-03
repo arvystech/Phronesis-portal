@@ -187,6 +187,12 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (pathname === '/result-checker') {
+    res.writeHead(301, { Location: '/result-checker/' + (parsedUrl.search || '') });
+    res.end();
+    return;
+  }
+
   // 3. Static assets: /admin/assets/* or /assets/* -> admin/assets/*
   if (pathname.startsWith('/admin/assets/')) {
     const relPath = pathname.replace(/^\/admin\/assets\//, '');
