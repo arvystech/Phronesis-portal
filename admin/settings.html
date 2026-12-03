@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/admin/assets/css/styles.css" />
   <link rel="stylesheet" href="/admin/assets/css/global.css" />
   <link rel="stylesheet" href="/admin/assets/css/components.css" />
+  <link rel="stylesheet" href="/admin/assets/css/settings.css" />
 </head>
 <body class="bg-warm-white text-text-dark font-sans antialiased">
 
@@ -109,74 +110,35 @@
       </header>
 
       <main class="flex-1 overflow-y-auto p-4 lg:p-6 pb-24 lg:pb-6">
-        <div class="max-w-4xl mx-auto space-y-6">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-2xl font-bold text-royal-deep font-serif">System Settings</h2>
-              <p class="text-sm text-text-soft mt-1">Configure school academic session, fee schedules, and portal parameters.</p>
-            </div>
-          </div>
+  <div class="settings-page">
+    <header class="settings-page-heading"><div><p class="settings-eyebrow">ADMINISTRATION</p><h2>Settings</h2><p>Manage academic periods and protect your administrator account.</p></div></header>
 
-          <!-- Academic Configuration Card -->
-          <section class="card p-6 bg-white rounded-2xl border border-gold/20 shadow-sm space-y-5" aria-labelledby="academic-period-title">
-            <div><h3 id="academic-period-title" class="text-base font-bold text-royal">Results sessions and terms</h3><p class="text-xs text-text-soft mt-1">Create the periods used to group results, then choose the period for new score uploads.</p></div>
-            <div id="periodMessage" class="text-sm" role="status" aria-live="polite" hidden></div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <form id="createSessionForm" class="space-y-2">
-                <label for="newSessionName" class="form-label text-xs font-semibold text-text-dark">Add academic session</label>
-                <div class="flex gap-2"><input id="newSessionName" type="text" required maxlength="40" placeholder="2027/2028" class="form-input min-w-0 flex-1 p-2.5 rounded-xl border border-border text-sm"><button class="btn-primary px-4 rounded-xl" type="submit">Add session</button></div>
-                <ul id="sessionList" class="space-y-1 text-sm text-text-soft" aria-label="Academic sessions"></ul>
-              </form>
-              <form id="createTermForm" class="space-y-2">
-                <label for="newTermName" class="form-label text-xs font-semibold text-text-dark">Add term</label>
-                <div class="flex gap-2"><input id="newTermName" type="text" required maxlength="40" placeholder="Second Term" class="form-input min-w-0 flex-1 p-2.5 rounded-xl border border-border text-sm"><button class="btn-primary px-4 rounded-xl" type="submit">Add term</button></div>
-                <ul id="termList" class="space-y-1 text-sm text-text-soft" aria-label="Terms"></ul>
-              </form>
-            </div>
-            <form id="activePeriodForm" class="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] items-end gap-4 border-t border-border pt-5">
-              <div><label for="activeSession" class="form-label text-xs font-semibold text-text-dark">Active session</label><select id="activeSession" required class="form-input w-full mt-1 p-2.5 rounded-xl border border-border text-sm"><option value="">Loading sessions…</option></select></div>
-              <div><label for="activeTerm" class="form-label text-xs font-semibold text-text-dark">Active term</label><select id="activeTerm" required class="form-input w-full mt-1 p-2.5 rounded-xl border border-border text-sm"><option value="">Loading terms…</option></select></div>
-              <button id="saveActivePeriod" class="btn-primary py-2.5 px-6 rounded-xl" type="submit">Save active period</button>
-              <p id="activePeriodLabel" class="md:col-span-3 text-xs font-semibold text-royal" aria-live="polite"></p>
-            </form>
-          </section>
+    <section class="settings-card" aria-labelledby="academic-period-title">
+      <div class="settings-card-heading"><div><p class="settings-section-label">ACADEMIC CALENDAR</p><h3 id="academic-period-title">Sessions and terms</h3><p>Create periods and select the period used for new score uploads.</p></div><span class="settings-heading-icon" aria-hidden="true">▦</span></div>
+      <div id="periodMessage" class="settings-message" role="status" aria-live="polite" hidden></div>
+      <form id="activePeriodForm" class="active-period-form">
+        <label>Active session<select id="activeSession" required><option value="">Loading sessions…</option></select></label>
+        <label>Active term<select id="activeTerm" required><option value="">Loading terms…</option></select></label>
+        <button id="saveActivePeriod" class="settings-button settings-button-primary" type="submit">Save active period</button>
+        <p id="activePeriodLabel" class="active-period-label" aria-live="polite">Loading active period…</p>
+      </form>
+      <div class="period-manage-grid">
+        <form id="createSessionForm" class="period-create-form"><h4>Add academic session</h4><p>Example: 2027/2028</p><div><input id="newSessionName" type="text" required maxlength="40" placeholder="2027/2028" aria-label="New session name"><button class="settings-button settings-button-secondary" type="submit">Add session</button></div><ul id="sessionList" class="period-list" aria-label="Academic sessions"></ul></form>
+        <form id="createTermForm" class="period-create-form"><h4>Add term</h4><p>Example: Second Term</p><div><input id="newTermName" type="text" required maxlength="40" placeholder="Second Term" aria-label="New term name"><button class="settings-button settings-button-secondary" type="submit">Add term</button></div><ul id="termList" class="period-list" aria-label="Terms"></ul></form>
+      </div>
+    </section>
 
-          <!-- Portal Settings Card -->
-          <div class="card p-6 bg-white rounded-2xl border border-gold/20 shadow-sm space-y-4">
-            <h3 class="text-base font-bold text-royal">Admission & Registration Rules</h3>
-            <div class="space-y-3">
-              <div class="flex items-center justify-between py-2 border-b border-border">
-                <div>
-                  <p class="text-sm font-semibold text-text-dark">Public Student Registration</p>
-                  <p class="text-xs text-text-soft">Allow public applications via the web portal</p>
-                </div>
-                <input type="checkbox" checked class="h-4 w-4 accent-royal" />
-              </div>
-              <div class="flex items-center justify-between py-2 border-b border-border">
-                <div>
-                  <p class="text-sm font-semibold text-text-dark">Staff Application Intake</p>
-                  <p class="text-xs text-text-soft">Open careers page to accept public job inquiries</p>
-                </div>
-                <input type="checkbox" checked class="h-4 w-4 accent-royal" />
-              </div>
-              <div class="flex items-center justify-between py-2">
-                <div>
-                  <p class="text-sm font-semibold text-text-dark">Automated Email Receipts</p>
-                  <p class="text-xs text-text-soft">Send instant receipt emails to parents on registration</p>
-                </div>
-                <input type="checkbox" checked class="h-4 w-4 accent-royal" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Save Button -->
-          <div class="flex justify-end gap-3">
-            <button onclick="window.toast.success('Settings saved successfully!')" class="btn-primary py-2.5 px-6 shadow-md">
-              Save Changes
-            </button>
-          </div>
-        </div>
-      </main>
+    <section class="settings-card" aria-labelledby="password-title">
+      <div class="settings-card-heading"><div><p class="settings-section-label">ACCOUNT SECURITY</p><h3 id="password-title">Update password</h3><p>Confirm your current password before choosing a new one.</p></div><span class="settings-heading-icon" aria-hidden="true">⌑</span></div>
+      <form id="adminPasswordForm" class="password-form">
+        <label for="currentAdminPassword">Current password<input id="currentAdminPassword" name="currentPassword" type="password" autocomplete="current-password" required></label>
+        <div class="password-field-grid"><label for="newAdminPassword">New password<input id="newAdminPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><small>Use at least 8 characters.</small></label><label for="confirmAdminPassword">Confirm new password<input id="confirmAdminPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label></div>
+        <div id="passwordMessage" class="settings-message" role="status" aria-live="polite" hidden></div>
+        <div class="password-form-footer"><p>Your password is sent securely and is never displayed after saving.</p><button id="updateAdminPassword" class="settings-button settings-button-primary" type="submit">Update password</button></div>
+      </form>
+    </section>
+  </div>
+</main>
 
       <!-- Mobile Bottom Nav -->
       <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-border pb-safe">

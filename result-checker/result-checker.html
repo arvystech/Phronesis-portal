@@ -129,7 +129,7 @@
             <p id="pinError" class="rcp-error" role="alert" hidden></p>
           </div>
 
-          <!-- 3. Academic Session -->
+          <!-- 3. Academic Session ID -->
           <div class="rcp-field" id="sessionField">
             <label for="academicSession" class="rcp-label">
               Academic Session <span class="rcp-required" aria-hidden="true">*</span>
@@ -144,18 +144,19 @@
                 id="academicSession"
                 name="academicSession"
                 class="rcp-input rcp-select"
+                disabled
                 required
                 aria-describedby="sessionError"
-              >
-                <option value="2025/2026" selected>2025/2026 Academic Session</option>
-              </select>
-              <span class="rcp-select-chevron" aria-hidden="true">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                </svg>
-              </span>
+              ><option value="">Loading sessions…</option></select>
+              <span class="rcp-select-chevron" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></span>
             </div>
             <p id="sessionError" class="rcp-error" role="alert" hidden></p>
+          </div>
+
+          <div class="rcp-field" id="termField">
+            <label for="academicTerm" class="rcp-label">Academic Term <span class="rcp-required" aria-hidden="true">*</span></label>
+            <div class="rcp-input-wrap rcp-select-wrap"><span class="rcp-input-icon" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></span><select id="academicTerm" name="academicTerm" class="rcp-input rcp-select" disabled required aria-describedby="termError"><option value="">Loading terms…</option></select><span class="rcp-select-chevron" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg></span></div>
+            <p id="termError" class="rcp-error" role="alert" hidden></p>
           </div>
 
           <!-- D. Submit Button -->
@@ -167,10 +168,12 @@
         </form>
       </section>
 
+      <section id="reportCardResult" class="rcp-report-card" aria-live="polite" hidden></section>
+
       <!-- E. SUPPORTING INFORMATION -->
       <section class="rcp-support" aria-label="Result Access Guidance">
         <p class="rcp-support-note">
-          Please ensure that your registration number and result PIN are correct before proceeding.
+          Choose the academic session and term for the result you want to view, then enter your registration number and result PIN.
         </p>
         <p class="rcp-support-help">
           Having trouble accessing your result? Please contact the school administration for assistance.
@@ -188,6 +191,6 @@
 
   </div>
 
-  <script src="result-checker.js"></script>
+  <script src="result-checker.js?v=20261203-errors"></script>
 </body>
 </html>

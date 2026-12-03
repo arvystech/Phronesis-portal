@@ -181,6 +181,12 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (pathname === '/result-checker/result-checker.html') {
+    res.writeHead(301, { Location: '/result-checker/' + (parsedUrl.search || '') });
+    res.end();
+    return;
+  }
+
   // 3. Static assets: /admin/assets/* or /assets/* -> admin/assets/*
   if (pathname.startsWith('/admin/assets/')) {
     const relPath = pathname.replace(/^\/admin\/assets\//, '');
@@ -218,6 +224,10 @@ const server = http.createServer((req, res) => {
   // Student-facing CBT application
   if (pathname === '/cbt' || pathname === '/cbt/') {
     return serveFile(res, path.join(__dirname, 'cbt', 'index.html'));
+  }
+
+  if (pathname === '/result-checker' || pathname === '/result-checker/') {
+    return serveFile(res, path.join(__dirname, 'result-checker', 'result-checker.html'));
   }
 
   // Class-teacher result management portal
@@ -278,6 +288,7 @@ const server = http.createServer((req, res) => {
     '/admin/classes': 'classes.html',
     '/admin/cbt': 'cbt.html',
     '/admin/cbt-students': 'cbt-students.html',
+    '/admin/result-checker': 'result-checker.html',
     '/admin/cbt-student-results': 'cbt-student-results.html',
     '/admin/staffs/new': 'register-staff.html',
     '/admin/register-staff': 'register-staff.html',

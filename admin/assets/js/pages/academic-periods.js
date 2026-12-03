@@ -1,6 +1,6 @@
 import { requireAuth } from '../auth.js';
 import { setupLayout } from '../layout.js';
-import { academicPeriodsAPI } from '../api.js';
+import { academicPeriodsAPI, adminSecurityAPI } from '../api.js';
 
 const $ = (id) => document.getElementById(id);
 let sessions = [];
@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('createSessionForm').addEventListener('submit', (event) => createRecord(event, 'session'));
   $('createTermForm').addEventListener('submit', (event) => createRecord(event, 'term'));
   $('activePeriodForm').addEventListener('submit', saveActivePeriod);
+  $('adminPasswordForm').addEventListener('submit', updateAdminPassword);
   $('activeSession').addEventListener('change', renderActiveLabel);
   $('activeTerm').addEventListener('change', renderActiveLabel);
   await loadAll();
@@ -38,6 +39,44 @@ async function loadAll() {
   } catch (error) {
     setMessage(error.message || 'Could not load academic periods. Please try again.');
   }
+}
+
+async function updateAdminPassword(event) {
+  event.preventDefault();
+  const currentPassword = $('currentAdminPassword').value;
+  const newPassword = $('newAdminPassword').value;
+  const confirmation = $('confirmAdminPassword').value;
+  if (newPassword.length < 8) return setPasswordMessage('The new password must contain at least 8 characters.', true);
+  if (newPassword.length > 128) return setPasswordMessage('The new password must be 128 characters or fewer.', true);
+  if (newPassword !== confirmation) return setPasswordMessage('The new password and confirmation do not match.', true);
+  if (currentPassword === newPassword) return setPasswordMessage('Choose a new password that differs from your current password.', true);
+
+  const button = $('updateAdminPassword');
+  button.disabled = true;
+  button.textContent = 'Updating…';
+  setPasswordMessage('Updating your password…', false);
+  try {
+    await adminSecurityAPI.changePassword(currentPassword, newPassword);
+    $('adminPasswordForm').reset();
+    setPasswordMessage('Your password was updated successfully.', false, true);
+  } catch (error) {
+    let message = error.message || 'Could not update your password. Please try again.';
+    if (error.status === 401 || error.status === 403) message = 'Your current password could not be verified.';
+    else if (error.status === 404) message = 'Password changes are not available yet. Please contact the system administrator.';
+    else if (error.status === 400 || error.status === 422) message = error.message || 'The password does not meet the account requirements.';
+    setPasswordMessage(message, true);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Update password';
+  }
+}
+
+function setPasswordMessage(message, isError, isSuccess = false) {
+  const element = $('passwordMessage');
+  element.textContent = message;
+  element.hidden = false;
+  element.classList.toggle('is-error', isError);
+  element.classList.toggle('is-success', isSuccess);
 }
 
 async function createRecord(event, type) {
@@ -121,6 +160,6 @@ function setMessage(message, isError = true) {
   const element = $('periodMessage');
   element.textContent = message;
   element.hidden = false;
-  element.className = `text-sm ${isError ? 'text-red-700' : 'text-green-700'}`;
+  element.className = `settings-message${isError ? ' is-error' : ' is-success'}`;
 }
 function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])); }

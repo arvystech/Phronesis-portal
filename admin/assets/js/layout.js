@@ -70,6 +70,8 @@ const adminNavItems = [
   { key: 'subjects', href: '/admin/subjects', icon: '▤', label: 'Subjects' },
   { key: 'cbt', href: '/admin/cbt', icon: '✎', label: 'CBT Questions' },
   { key: 'cbt-students', href: '/admin/cbt-students', icon: '☷', label: 'CBT Results' },
+  { key: 'result-checker', href: '/admin/result-checker', icon: '▣', label: 'Results Checker' },
+  { key: 'settings', href: '/admin/settings', icon: '⚙', label: 'Settings' },
   { key: 'profile', href: '/admin/profile', icon: '●', label: 'Profile' },
 ];
 

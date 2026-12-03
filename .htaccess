@@ -9,6 +9,8 @@
 
   # Student CBT portal
   RewriteRule ^cbt/?$ cbt/index.html [L]
+  RewriteRule ^result-checker/result-checker\.html$ /result-checker/ [R=301,L,QSA]
+  RewriteRule ^result-checker/?$ result-checker/result-checker.html [L,QSA]
 
   # Admin root lands on the admin dashboard even though /admin is a directory.
   RewriteRule ^admin/?$ admin/dashboard.html [L,QSA]
@@ -72,6 +74,7 @@
   RewriteRule ^admin/subjects/?$ admin/subjects.html [L,QSA]
   RewriteRule ^admin/cbt/?$ admin/cbt.html [L,QSA]
   RewriteRule ^admin/cbt-students/?$ admin/cbt-students.html [L,QSA]
+  RewriteRule ^admin/result-checker/?$ admin/result-checker.html [L,QSA]
   RewriteRule ^admin/cbt-student-results/?$ admin/cbt-student-results.html [L,QSA]
   RewriteRule ^admin/staffs/new/?$ admin/register-staff.html [L,QSA]
   RewriteRule ^admin/register-staff/?$ admin/register-staff.html [L,QSA]

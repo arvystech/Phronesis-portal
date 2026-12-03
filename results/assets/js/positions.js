@@ -46,13 +46,20 @@ function renderPeriod() {
 
 function renderStandings() {
   const completeStandings = standings.filter(isComplete);
+  const orderedStandings = standings.map((record, index) => ({ record, index, position: positionNumber(record) }))
+    .sort((left, right) => {
+      if (left.position === null && right.position !== null) return 1;
+      if (left.position !== null && right.position === null) return -1;
+      return left.position === right.position ? left.index - right.index : left.position - right.position;
+    })
+    .map(({ record }) => record);
   document.getElementById('rankedCount').textContent = completeStandings.length.toLocaleString();
   const studentAverages = completeStandings.map(studentAverage).filter((average) => average !== null);
   const classAverage = studentAverages.length
     ? studentAverages.reduce((sum, average) => sum + average, 0) / studentAverages.length
     : null;
   document.getElementById('classAverage').textContent = classAverage === null ? '—' : `${classAverage.toFixed(1)}%`;
-  document.getElementById('positionsRows').innerHTML = standings.map((record) => {
+  document.getElementById('positionsRows').innerHTML = orderedStandings.map((record) => {
     const student = record.student || record;
     const id = valueOf(record, 'studentId', 'student_id', 'id') || studentId(student);
     const admission = admissionNumber(student) || '—';
@@ -60,7 +67,7 @@ function renderStandings() {
     const position = valueOf(record, 'position', 'rank', 'classPosition', 'class_position');
     const totalScore = valueOf(record, 'totalScore', 'total_score', 'total');
     const average = valueOf(record, 'average', 'averagePercentage', 'average_percentage', 'percentage');
-    const rankLabel = position !== '' ? `${position}${ordinal(Number(position))}` : '—';
+    const rankLabel = position !== '' ? formatPosition(position) : '—';
     const maxScore = valueOf(record, 'maxScore', 'max_score', 'maximumScore', 'maximum_score') || (subjectCount ? subjectCount * 100 : '');
     const calculatedAverage = studentAverage(record) ?? (average === '' ? null : Number(average));
     const totalLabel = totalScore === '' ? '—' : `${totalScore} / ${maxScore || '—'}`;
@@ -71,6 +78,14 @@ function renderStandings() {
   }).join('');
   document.getElementById('positionEmpty').hidden = standings.length > 0;
   filterPositions();
+}
+
+function positionNumber(record) {
+  const raw = valueOf(record, 'position', 'rank', 'classPosition', 'class_position');
+  const match = String(raw ?? '').trim().match(/^\d+/);
+  if (!match) return null;
+  const number = Number(match[0]);
+  return Number.isFinite(number) && number > 0 ? number : null;
 }
 
 function filterPositions() {

@@ -87,6 +87,11 @@ function showDirectoryError(error) {
   $('studentError').hidden = false;
 }
 
+function showDirectoryFeedback(message) {
+  $('studentFeedback').textContent = message;
+  $('studentFeedback').hidden = false;
+}
+
 function extractPagination(response) {
   let data = response?.data ?? response;
   for (let depth = 0; depth < 4 && data && !Array.isArray(data); depth += 1) {
@@ -180,8 +185,9 @@ function renderRow(student, index) {
   const idValue = escapeHtml(id);
   const name = studentName(student);
   const status = first(student, ['status', 'admissionStatus', 'admission_status']) || 'Active';
+  const deleted = String(status).toLowerCase() === 'deleted';
   const photo = uploadUrl(first(student, ['profile_pic', 'profilePic', 'studentPassport', 'student_passport'])) || '/admin/assets/images/avatars/default_student.png';
-  const detailsHref = id === '' ? '#' : `/admin/student-edit?id=${encodeURIComponent(id)}`;
+  const detailsHref = id === '' || deleted ? '#' : `/admin/student-edit?id=${encodeURIComponent(id)}`;
   const resultsHref = id === '' ? '#' : `/admin/student-results?studentId=${encodeURIComponent(id)}`;
   return `<tr>
     <td data-label="S/N">${index + 1}</td>
@@ -189,16 +195,17 @@ function renderRow(student, index) {
     <td data-label="Admission number"><strong>${escapeHtml(admissionNumber(student))}</strong></td>
     <td data-label="Student name">${escapeHtml(name)}</td>
     <td data-label="Class">${escapeHtml(className(student))}</td>
-    <td data-label="Status"><span class="student-status-badge">${escapeHtml(status)}</span></td>
+    <td data-label="Status"><span class="student-status-badge" data-status="${escapeHtml(String(status).toLowerCase())}">${escapeHtml(status)}</span></td>
     <td class="student-row-action-cell"><div class="student-row-actions">
-      <a class="student-icon-action" href="${detailsHref}" title="Edit student details" aria-label="Edit details for ${escapeHtml(name)}" ${id === '' ? 'aria-disabled="true" tabindex="-1"' : ''}>${icon('edit')}</a>
-      <button class="student-icon-action" type="button" data-action="change-class" data-student-id="${idValue}" data-student-name="${escapeHtml(name)}" title="Change class" aria-label="Change class for ${escapeHtml(name)}" ${id === '' ? 'disabled' : ''}>${icon('class')}</button>
+      <a class="student-icon-action" href="${detailsHref}" title="${deleted ? 'Deleted student' : 'Edit student details'}" aria-label="Edit details for ${escapeHtml(name)}" ${id === '' || deleted ? 'aria-disabled="true" tabindex="-1"' : ''}>${icon('edit')}</a>
+      <button class="student-icon-action" type="button" data-action="change-class" data-student-id="${idValue}" data-student-name="${escapeHtml(name)}" title="Change class" aria-label="Change class for ${escapeHtml(name)}" ${id === '' || deleted ? 'disabled' : ''}>${icon('class')}</button>
       <a class="student-icon-action" href="${resultsHref}" title="View exam results" aria-label="View exam results for ${escapeHtml(name)}" ${id === '' ? 'aria-disabled="true" tabindex="-1"' : ''}>${icon('results')}</a>
+      ${deleted ? '' : `<button class="student-icon-action student-delete-action" type="button" data-action="delete-student" data-student-id="${idValue}" data-student-name="${escapeHtml(name)}" title="Mark student deleted" aria-label="Mark ${escapeHtml(name)} deleted" ${id === '' ? 'disabled' : ''}>${icon('delete')}</button>`}
     </div></td>
   </tr>`;
 }
 
-function handleRowAction(event) {
+async function handleRowAction(event) {
   const photoButton = event.target.closest('[data-student-photo]');
   if (photoButton) {
     const image = $('expandedStudentPhoto');
@@ -208,6 +215,11 @@ function handleRowAction(event) {
     $('studentPhotoModal').showModal();
     return;
   }
+  const deleteButton = event.target.closest('[data-action="delete-student"]');
+  if (deleteButton) {
+    await softDeleteStudent(deleteButton);
+    return;
+  }
   const button = event.target.closest('[data-action="change-class"]');
   if (!button) return;
   $('changeClassStudentId').value = button.dataset.studentId;
@@ -215,6 +227,25 @@ function handleRowAction(event) {
   $('targetClass').value = '';
   $('changeClassError').hidden = true;
   $('changeClassModal').showModal();
+}
+
+async function softDeleteStudent(button) {
+  const id = button.dataset.studentId;
+  const name = button.dataset.studentName;
+  if (!id || !window.confirm(`Mark ${name} as deleted? They will no longer be able to sign in. Their student record and historical results will remain saved.`)) return;
+  button.disabled = true;
+  $('studentError').hidden = true;
+  $('studentFeedback').hidden = true;
+  try {
+    const response = await studentsAPI.softDelete(id);
+    const result = response?.data?.data ?? response?.data ?? response;
+    const alreadyDeleted = Boolean(result?.alreadyDeleted);
+    showDirectoryFeedback(alreadyDeleted ? `${name} was already marked deleted.` : `${name} marked deleted. Their record and historical results were retained.`);
+    await loadStudents();
+  } catch (error) {
+    button.disabled = false;
+    showDirectoryError(error);
+  }
 }
 
 function createStudentPhotoDialog() {
@@ -264,6 +295,7 @@ function icon(type) {
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>',
     class: '<path d="M3 5h18v14H3z"/><path d="M7 9h10M7 13h6"/><path d="m16 16 2 2 4-4"/>',
     results: '<path d="M4 19V5"/><path d="M4 19h17"/><path d="m7 15 4-4 3 2 5-6"/><path d="M16 7h3v3"/>',
+    delete: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/>',
   };
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[type]}</svg>`;
 }

@@ -192,6 +192,7 @@ export const studentsAPI = {
   changeClass:  (id, classId) => client.patch(`/admin/students/${id}/class`, { class_id: classId }),
   updateStatus: (id, status) => client.patch(`/student/${id}/status`, { status }),
   delete:       (id)         => client.delete(`/student/${id}`),
+  softDelete:   (id)         => client.delete(`/admin/students/${encodeURIComponent(id)}`),
 
   getResults:    (id)        => client.get(`/student/${id}/results`),
   addResult:     (id, data)  => client.post(`/student/${id}/results`, data),
@@ -338,6 +339,16 @@ export const academicPeriodsAPI = {
   createTerm: (termName) => client.post('/admin/results/terms', { termName }),
   activePeriod: () => client.get('/admin/results/active-period'),
   setActivePeriod: (sessionId, termId) => client.put('/results/admin/active-period', { sessionId, termId }),
+};
+
+export const adminSecurityAPI = {
+  changePassword: (currentPassword, newPassword) => client.patch('/admin/profile/password', { currentPassword, newPassword }),
+};
+
+export const resultCheckerAPI = {
+  generatePins: (quantity) => client.post('/admin/result-checker/pins', { quantity }),
+  listPins: (params = {}) => client.get('/admin/result-checker/pins', { params }),
+  revokePin: (pinId) => client.patch(`/admin/result-checker/pins/${encodeURIComponent(pinId)}/revoke`, {}),
 };
 
 // ── Payments ───────────────────────────────────────────────────────────────

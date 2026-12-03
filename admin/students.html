@@ -32,11 +32,12 @@
             <div class="student-directory-toolbar">
               <label class="student-search-label" for="studentSearch">Search students</label><input id="studentSearch" type="search" placeholder="Name or admission number" autocomplete="off">
               <label class="student-class-label" for="studentClassFilter">Class</label><select id="studentClassFilter"><option value="">All classes</option></select>
-              <label class="student-status-label" for="studentStatusFilter">Status</label><select id="studentStatusFilter"><option value="">All statuses</option><option value="Active">Active</option><option value="Inactive">Inactive</option></select>
+              <label class="student-status-label" for="studentStatusFilter">Status</label><select id="studentStatusFilter"><option value="">All statuses</option><option value="Active">Active</option><option value="Inactive">Inactive</option><option value="Deleted">Deleted</option></select>
               <span id="studentCount" class="student-count" aria-live="polite">Loading...</span>
             </div>
             <div id="studentLoading" class="student-directory-state">Loading students...</div>
             <div id="studentError" class="student-directory-error" role="alert" hidden></div>
+            <div id="studentFeedback" class="student-directory-feedback" role="status" aria-live="polite" hidden></div>
             <div class="student-directory-table-wrap"><table class="student-directory-table"><thead><tr><th>S/N</th><th>Admission number</th><th>Student name</th><th>Class</th><th>Status</th><th class="student-actions-heading">Actions</th></tr></thead><tbody id="studentRows"></tbody></table></div>
             <div id="studentEmpty" class="student-directory-state" hidden>No students match your search.</div>
             <nav id="studentPagination" class="student-pagination" aria-label="Student list pages"><span id="studentPageInfo" aria-live="polite"></span><div><button id="previousStudentPage" type="button" class="student-page-button">Previous</button><button id="nextStudentPage" type="button" class="student-page-button">Next</button></div></nav>
