@@ -10,24 +10,26 @@
 const SAMPLE_REPORT_CARD_DATA = {
   school: {
     name: 'PHRONESIS-SUNESIS SCHOOL OF EXCELLENCE',
-    address: 'Plot 29, Edgerly Road, Calabar, Cross River State',
-    contact: 'Tel: +234 803 412 8900  |  Email: info@phronesis-sunesis.com.ng',
+    address: '29, Edgerly Road, Calabar, Cross River State',
+    contact: 'Tel: +234 706 300 3093  |  Email: info@phronesis-sunesis.com.ng',
+    website: 'phronesis-sunesis.com.ng',
     motto: 'MODELLING EXCELLENCE',
     logoPath: '../admin/assets/images/logo/logo.png',
   },
   period: {
-    term: 'THIRD TERM',
-    session: '2025/2026 ACADEMIC SESSION',
+    term: 'FIRST TERM',
+    session: '2026/2027 ACADEMIC SESSION',
     issueDate: '4th December, 2026',
   },
   student: {
     fullName: 'Chinedu David Okafor',
     admissionNo: 'PSS-J/2025/042',
     currentClass: 'JSS 2',
-    classArm: 'GOLD',
+    classArm: 'EXODUS',
     sex: 'Male',
     positionInClass: '4th out of 32',
-    resumptionDate: '7th January, 2027',
+    resumptionDate: '11th January, 2027',
+    nextTermFee: '₦35,000',
     classTeacher: 'Mrs. Eunice Adebayo',
     passportUrl: 'assets/student-passport.png',
   },
@@ -74,7 +76,7 @@ const SAMPLE_REPORT_CARD_DATA = {
       'Chinedu is an attentive, disciplined, and resourceful student who demonstrates strong analytical ability and active classroom participation. Keep up the commendable effort.',
     headmistressRemark:
       'An impressive academic performance across core subjects with exemplary conduct. Promoted to the next class.',
-    promotionStatus: 'Promoted to JSS 3',
+    promotionStatus: 'Pass',
     headmistressName: 'Mr. Isaac Centurion',
     headmistressPosition: 'School Administrator',
   },
@@ -174,7 +176,7 @@ function renderReportCard(data) {
   // A. School Header
   setText('schoolName', school.name);
   setText('schoolAddress', school.address);
-  setText('schoolContact', school.contact);
+  setText('schoolContact', school.website ? `${school.contact}  |  Web: ${school.website}` : school.contact);
   setText('schoolMotto', school.motto);
   setText('reportPeriod', `${period.term} · ${period.session}`);
 
@@ -192,6 +194,8 @@ function renderReportCard(data) {
   setText('studentPosition', student.positionInClass);
   setText('studentTeacher', student.classTeacher);
   setText('studentResumption', student.resumptionDate);
+  setText('studentNextTermFee', student.nextTermFee || '—');
+  setText('studentIssueDate', period.issueDate || '—');
 
   const passportEl = document.getElementById('studentPassport');
   if (passportEl) {
