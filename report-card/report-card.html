@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Phronesis-Sunesis School of Excellence — Official Student Report Sheet" />
+  <title>Student Report Sheet · Phronesis-Sunesis School of Excellence</title>
+  <link rel="icon" type="image/svg+xml" href="../admin/assets/images/icons/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/report-card.css" />
+</head>
+
+<body>
+
+  <!-- Screen-only Utility Action Bar (hidden during print/PDF export) -->
+  <div class="rc-action-bar no-print" role="toolbar" aria-label="Report card actions">
+    <div class="rc-action-bar-inner">
+      <div class="rc-action-brand">
+        <img src="../admin/assets/images/logo/logo.png" alt="" class="rc-action-logo" />
+        <div>
+          <span class="rc-action-title">Student Report Sheet</span>
+          <span class="rc-action-subtitle">Phronesis-Sunesis Academic Records · Print &amp; Export Preview</span>
+        </div>
+      </div>
+      <div class="rc-action-buttons">
+        <button id="printReportBtn" type="button" class="rc-btn rc-btn-secondary">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>Print Report</span>
+        </button>
+        <button id="downloadPdfBtn" type="button" class="rc-btn rc-btn-primary">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Download PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional inline notice for PDF export -->
+  <div id="pdfHelperBanner" class="rc-helper-banner no-print" role="status" aria-live="polite" hidden>
+    <span>In the print dialog, choose <strong>Save as PDF</strong> (Portrait layout) to download a crisp official
+      copy.</span>
+    <button id="dismissHelperBtn" type="button" aria-label="Dismiss notice">&times;</button>
+  </div>
+
+  <!-- Main Printable Report Sheet Container -->
+  <main class="rc-page-wrap">
+    <article class="rc-sheet" aria-label="Official Student Report Card">
+
+      <!-- Official School Crest Background Watermark (visible on screen, print & PDF) -->
+      <div class="rc-watermark" aria-hidden="true">
+        <img src="../admin/assets/images/logo/logo.png" alt="" />
+      </div>
+
+      <!-- Decorative double frame border accents -->
+      <div class="rc-gold-rule-top" aria-hidden="true"></div>
+
+      <!-- ══ A. SCHOOL HEADER ═════════════════════════════════════════════ -->
+      <header class="rc-header">
+        <div class="rc-logo-box">
+          <img id="schoolLogo" src="../admin/assets/images/logo/logo.png"
+            alt="Phronesis-Sunesis School of Excellence Crest" />
+        </div>
+        <div class="rc-school-details">
+          <h1 id="schoolName" class="rc-school-name">PHRONESIS-SUNESIS SCHOOL OF EXCELLENCE</h1>
+          <p id="schoolAddress" class="rc-school-address">—</p>
+          <p id="schoolContact" class="rc-school-contact">—</p>
+          <p class="rc-school-motto">
+            <span class="rc-motto-label">MOTTO:</span>
+            <span id="schoolMotto">MODELLING EXCELLENCE</span>
+          </p>
+          <div class="rc-report-banner">
+            <span class="rc-report-title">STUDENT REPORT SHEET</span>
+            <span class="rc-report-period" id="reportPeriod">—</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ══ B. STUDENT INFORMATION & PASSPORT PHOTO ══════════════════════ -->
+      <section class="rc-student-section" aria-label="Student Information">
+        <div class="rc-student-grid-wrap">
+          <table class="rc-student-table">
+            <tbody>
+              <tr>
+                <th scope="row" class="rc-info-label">FULL NAME</th>
+                <td id="studentFullName" class="rc-info-value rc-info-strong">—</td>
+                <th scope="row" class="rc-info-label">ADMISSION NO.</th>
+                <td id="studentAdmissionNo" class="rc-info-value rc-info-mono">—</td>
+              </tr>
+              <tr>
+                <th scope="row" class="rc-info-label">CURRENT CLASS</th>
+                <td id="studentClass" class="rc-info-value rc-info-strong">—</td>
+                <th scope="row" class="rc-info-label">CLASS ARM</th>
+                <td id="studentArm" class="rc-info-value">—</td>
+              </tr>
+              <tr>
+                <th scope="row" class="rc-info-label">SEX</th>
+                <td id="studentSex" class="rc-info-value">—</td>
+                <th scope="row" class="rc-info-label">POSITION IN CLASS</th>
+                <td id="studentPosition" class="rc-info-value rc-info-highlight">—</td>
+              </tr>
+              <tr>
+                <th scope="row" class="rc-info-label">CLASS TEACHER</th>
+                <td id="studentTeacher" class="rc-info-value">—</td>
+                <th scope="row" class="rc-info-label">RESUMPTION DATE</th>
+                <td id="studentResumption" class="rc-info-value">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="rc-passport-box">
+          <img id="studentPassport" src="assets/student-passport.png" alt="Student Passport Photograph" />
+          <figcaption class="sr-only">Student Passport Photograph</figcaption>
+        </figure>
+      </section>
+
+      <!-- ══ MAIN REPORT BODY (Left: Academic & Remarks | Right: Traits & Key) ═ -->
+      <div class="rc-body-grid">
+
+        <!-- LEFT PRIMARY COLUMN -->
+        <div class="rc-primary-col">
+
+          <!-- C. ACADEMIC PERFORMANCE TABLE -->
+          <section class="rc-section-box" aria-label="Academic Performance">
+            <div class="rc-table-scroll">
+              <table class="rc-academic-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-subject">SUBJECTS</th>
+                    <th scope="col" class="col-score"><span class="rc-rot-head">1ST TEST (10%)</span></th>
+                    <th scope="col" class="col-score"><span class="rc-rot-head">2ND TEST (10%)</span></th>
+                    <th scope="col" class="col-score"><span class="rc-rot-head">ASSESSMENT (10%)</span></th>
+                    <th scope="col" class="col-score"><span class="rc-rot-head">EXAMINATION (70%)</span></th>
+                    <th scope="col" class="col-score"><span class="rc-rot-head">TOTAL (100%)</span></th>
+                    <th scope="col" class="col-grade"><span class="rc-rot-head">GRADE</span></th>
+                    <th scope="col" class="col-avg"><span class="rc-rot-head">CLASS AVG (%)</span></th>
+                    <th scope="col" class="col-remark"><span class="rc-rot-head">REMARK</span></th>
+                  </tr>
+                </thead>
+                <tbody id="academicTableBody">
+                  <!-- Populated by report-card.js -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- G. CUMULATIVE REPORT -->
+          <section class="rc-cumulative-box" aria-label="Cumulative Report">
+            <div class="rc-cumulative-heading">Cumulative Report</div>
+            <div class="rc-cumulative-grid">
+              <div class="rc-cum-cell">
+                <span class="rc-cum-label">First Test Total</span>
+                <strong id="cumTest1" class="rc-cum-value">—</strong>
+              </div>
+              <div class="rc-cum-cell">
+                <span class="rc-cum-label">Second Test Total</span>
+                <strong id="cumTest2" class="rc-cum-value">—</strong>
+              </div>
+              <div class="rc-cum-cell">
+                <span class="rc-cum-label">Assessment Total</span>
+                <strong id="cumAssessment" class="rc-cum-value">—</strong>
+              </div>
+              <div class="rc-cum-cell">
+                <span class="rc-cum-label">Examination Total</span>
+                <strong id="cumExam" class="rc-cum-value">—</strong>
+              </div>
+              <div class="rc-cum-cell rc-cum-cell-accent">
+                <span class="rc-cum-label">Overall Total</span>
+                <strong id="cumOverall" class="rc-cum-value">—</strong>
+              </div>
+              <div class="rc-cum-cell rc-cum-cell-navy">
+                <span class="rc-cum-label">Average Percentage</span>
+                <strong id="cumAverage" class="rc-cum-value">—</strong>
+              </div>
+            </div>
+          </section>
+
+          <!-- H. TEACHER'S COMMENT AND HEADMASTER'S REMARK -->
+          <section class="rc-remarks-box" aria-label="Comments and Remarks">
+            <div class="rc-remarks-heading">Official Assessment Comments &amp; Promotion Decision</div>
+            <div class="rc-remark-row">
+              <div class="rc-remark-label">Class Teacher's Comment</div>
+              <p id="teacherComment" class="rc-remark-text">—</p>
+            </div>
+            <div class="rc-remark-row rc-remark-row-split">
+              <div class="rc-remark-main">
+                <div class="rc-remark-label">School Administrator's Remark</div>
+                <p id="headmistressRemark" class="rc-remark-text">—</p>
+              </div>
+              <div class="rc-promotion-box">
+                <span class="rc-promotion-label">Promotion Decision</span>
+                <span id="promotionStatus" class="rc-promotion-badge">—</span>
+              </div>
+            </div>
+          </section>
+
+        </div><!-- /.rc-primary-col -->
+
+        <!-- RIGHT SIDEBAR COLUMN -->
+        <aside class="rc-side-col" aria-label="Behavioural Assessment and Rating Key">
+
+          <!-- D. CHARACTER DEVELOPMENT -->
+          <section class="rc-side-panel">
+            <h2 class="rc-side-heading">CHARACTER DEVELOPMENT</h2>
+            <table class="rc-rating-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-sn">#</th>
+                  <th scope="col" class="col-trait">Trait</th>
+                  <th scope="col" class="col-val">Rating</th>
+                </tr>
+              </thead>
+              <tbody id="characterTableBody">
+                <!-- Populated by report-card.js -->
+              </tbody>
+            </table>
+          </section>
+
+          <!-- E. PSYCHOMOTOR SKILLS -->
+          <section class="rc-side-panel">
+            <h2 class="rc-side-heading">PSYCHOMOTOR SKILLS</h2>
+            <table class="rc-rating-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-sn">#</th>
+                  <th scope="col" class="col-trait">Behaviour</th>
+                  <th scope="col" class="col-val">Rating</th>
+                </tr>
+              </thead>
+              <tbody id="psychomotorTableBody">
+                <!-- Populated by report-card.js -->
+              </tbody>
+            </table>
+          </section>
+
+          <!-- F. RATING KEY -->
+          <section class="rc-side-panel rc-key-panel">
+            <h2 class="rc-side-heading rc-key-heading">KEY TO RATING</h2>
+            <ul id="ratingKeyList" class="rc-key-list">
+              <!-- Populated by report-card.js -->
+            </ul>
+          </section>
+
+          <!-- SCHOOL ADMINISTRATOR'S SIGNATURE AREA -->
+          <section class="rc-signature-panel" aria-label="School Administrator Signature">
+            <h2 class="rc-side-heading">SCHOOL ADMINISTRATOR'S SIGNATURE</h2>
+            <div class="rc-sig-pad">
+              <!-- Understated official signature -->
+              <svg class="rc-sig-svg" viewBox="0 0 200 50" fill="none" aria-hidden="true">
+                <path
+                  d="M22 35 C 32 14, 44 12, 46 32 C 48 41, 60 22, 68 26 C 74 28, 72 37, 84 30 C 94 24, 100 17, 110 27 C 116 33, 129 24, 143 28 C 154 31, 165 24, 178 27"
+                  stroke="#10276B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <!-- Official Colourful School Stamp with Crest Logo (beside signature) -->
+              <div class="rc-official-stamp" aria-label="Official School Stamp">
+                <svg class="rc-stamp-ring" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+                  <circle cx="70" cy="70" r="65" fill="rgba(250, 244, 227, 0.35)" stroke="#10276B" stroke-width="3" />
+                  <circle cx="70" cy="70" r="59" stroke="#D4B15A" stroke-width="1.8" />
+                  <circle cx="70" cy="70" r="55" stroke="#10276B" stroke-width="1" stroke-dasharray="2.5 2" />
+                  <circle cx="70" cy="70" r="35" stroke="#D4B15A" stroke-width="1.5" fill="rgba(255, 255, 255, 0.65)" />
+                  <defs>
+                    <path id="stampTopArc" d="M 21,70 A 49,49 0 1,1 119,70" />
+                    <path id="stampBottomArc" d="M 122,70 A 52,52 0 1,1 18,70" />
+                  </defs>
+                  <text fill="#10276B" font-size="8.2" font-weight="800" font-family="Inter, sans-serif"
+                    letter-spacing="1.1">
+                    <textPath href="#stampTopArc" startOffset="50%" text-anchor="middle">&#9733; PHRONESIS-SUNESIS &#9733;</textPath>
+                  </text>
+                  <text fill="#991B1B" font-size="5.6" font-weight="800" font-family="Inter, sans-serif"
+                    letter-spacing="0.3">
+                    <textPath href="#stampBottomArc" startOffset="50%" text-anchor="middle">OFFICE OF SCHOOL ADMINISTRATOR</textPath>
+                  </text>
+                </svg>
+                <img src="../admin/assets/images/logo/logo.png" alt="" class="rc-stamp-logo" />
+                <span class="rc-stamp-approved">APPROVED</span>
+              </div>
+            </div>
+            <div class="rc-sig-footer">
+              <span id="headmistressName" class="rc-sig-name">—</span>
+              <span id="headmistressPosition" class="rc-sig-position">—</span>
+              <span id="reportIssueDate" class="rc-sig-date">—</span>
+            </div>
+          </section>
+
+        </aside><!-- /.rc-side-col -->
+
+      </div><!-- /.rc-body-grid -->
+
+      <!-- Grading Scale Footer Note -->
+      <footer class="rc-sheet-footer">
+        <span><strong>GRADING SCALE:</strong> A (80–100) Excellent · B (70–79) Very Good · C (60–69) Good · D (50–59)
+          Credit · E (40–49) Pass · F (0–39) Fail</span>
+        <span class="rc-footer-brand">Phronesis-Sunesis School of Excellence · Official Academic Document</span>
+      </footer>
+
+    </article>
+  </main>
+
+  <script src="js/report-card.js"></script>
+</body>
+
+</html>

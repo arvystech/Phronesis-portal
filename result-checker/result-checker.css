@@ -1,0 +1,520 @@
+/* ==========================================================================
+   PHRONESIS-SUNESIS STUDENT RESULT CHECKER PORTAL
+   Clean, Soft, Institutional & Fully Responsive
+   ========================================================================== */
+
+:root {
+  --rcp-navy-deep: #10276B;
+  --rcp-navy: #17338F;
+  --rcp-navy-tint: #EEF2FA;
+  --rcp-gold: #D4B15A;
+  --rcp-gold-dark: #946D15;
+  --rcp-gold-tint: #FAF4E3;
+  --rcp-page-bg: #F8F7F3;
+  --rcp-surface: #FFFFFF;
+  --rcp-border: #E2DDD0;
+  --rcp-border-focus: #17338F;
+  --rcp-text-dark: #1E2430;
+  --rcp-text-muted: #525E70;
+  --rcp-text-soft: #6B7280;
+  --rcp-error: #B91C1C;
+  --rcp-error-bg: #FEF2F2;
+  --rcp-error-border: #FECACA;
+  --rcp-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --rcp-font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--rcp-page-bg);
+  color: var(--rcp-text-dark);
+  font-family: var(--rcp-font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ── Page Shell ────────────────────────────────────────────────────────── */
+.rcp-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── A. School Identity / Header ───────────────────────────────────────── */
+.rcp-header {
+  background: var(--rcp-surface);
+  border-top: 4px solid var(--rcp-navy-deep);
+  padding: 1.15rem 1.25rem 0;
+}
+
+.rcp-brand {
+  max-width: 720px;
+  margin: 0 auto 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.95rem;
+}
+
+.rcp-logo {
+  width: 64px;
+  height: 54px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.rcp-brand-text {
+  text-align: left;
+  min-width: 0;
+}
+
+.rcp-school-name {
+  margin: 0;
+  font-family: var(--rcp-font-serif);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--rcp-navy-deep);
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.rcp-school-motto {
+  margin: 0.2rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--rcp-gold-dark);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rcp-gold-divider {
+  height: 2px;
+  max-width: 100%;
+  background: linear-gradient(90deg, transparent 0%, var(--rcp-gold) 20%, var(--rcp-gold) 80%, transparent 100%);
+}
+
+/* ── Main Centered Layout ──────────────────────────────────────────────── */
+.rcp-main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 2.1rem 1.15rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* ── B. Welcome Section ────────────────────────────────────────────────── */
+.rcp-welcome {
+  text-align: center;
+  margin-bottom: 1.6rem;
+}
+
+.rcp-welcome-badge {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 0.85rem;
+  border-radius: 12px;
+  background: var(--rcp-navy-tint);
+  border: 1px solid rgba(212, 177, 90, 0.55);
+  color: var(--rcp-navy-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rcp-welcome-badge svg {
+  width: 22px;
+  height: 22px;
+}
+
+.rcp-welcome-title {
+  margin: 0;
+  font-family: var(--rcp-font-serif);
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--rcp-navy-deep);
+  line-height: 1.2;
+}
+
+.rcp-welcome-text {
+  margin: 0.55rem auto 0;
+  max-width: 430px;
+  font-size: 0.9rem;
+  color: var(--rcp-text-muted);
+  line-height: 1.55;
+}
+
+/* ── C. Result Checking Form Card ──────────────────────────────────────── */
+.rcp-card {
+  background: var(--rcp-surface);
+  border: 1px solid var(--rcp-border);
+  border-top: 3px solid var(--rcp-navy-deep);
+  border-radius: 14px;
+  padding: 1.75rem 1.65rem;
+  box-shadow: 0 8px 28px rgba(16, 39, 107, 0.06);
+}
+
+.rcp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Alert Banner */
+.rcp-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.78rem 0.9rem;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  background: var(--rcp-error-bg);
+  border: 1px solid var(--rcp-error-border);
+  color: var(--rcp-error);
+}
+
+.rcp-alert.is-info {
+  background: var(--rcp-gold-tint);
+  border-color: var(--rcp-gold);
+  color: var(--rcp-navy-deep);
+}
+
+.rcp-alert-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Form Fields */
+.rcp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.rcp-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--rcp-navy-deep);
+}
+
+.rcp-required {
+  color: var(--rcp-gold-dark);
+}
+
+.rcp-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.rcp-input-icon {
+  position: absolute;
+  left: 0.85rem;
+  width: 18px;
+  height: 18px;
+  color: var(--rcp-text-soft);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rcp-input-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.rcp-input {
+  width: 100%;
+  height: 46px;
+  padding: 0.6rem 0.9rem 0.6rem 2.65rem;
+  background: #FCFBF8;
+  border: 1px solid #D5CFC0;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: var(--rcp-text-dark);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  outline: none;
+}
+
+.rcp-input::placeholder {
+  color: #94A3B8;
+}
+
+.rcp-input:hover {
+  border-color: #B8B09E;
+}
+
+.rcp-input:focus {
+  background: #FFFFFF;
+  border-color: var(--rcp-border-focus);
+  box-shadow: 0 0 0 3px rgba(23, 51, 143, 0.12);
+}
+
+.rcp-field.has-error .rcp-input {
+  border-color: var(--rcp-error);
+  background: #FFFAFA;
+}
+
+.rcp-field.has-error .rcp-input:focus {
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+}
+
+.rcp-input-has-toggle {
+  padding-right: 2.85rem;
+}
+
+/* PIN Eye Toggle */
+.rcp-pin-toggle {
+  position: absolute;
+  right: 0.4rem;
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  color: var(--rcp-text-soft);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.rcp-pin-toggle:hover {
+  color: var(--rcp-navy-deep);
+  background: var(--rcp-navy-tint);
+}
+
+.rcp-pin-toggle:focus-visible {
+  outline: 2px solid var(--rcp-navy);
+  outline-offset: 1px;
+}
+
+.rcp-pin-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* Select Dropdown */
+.rcp-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.5rem;
+  cursor: pointer;
+}
+
+.rcp-select-chevron {
+  position: absolute;
+  right: 0.85rem;
+  width: 17px;
+  height: 17px;
+  color: var(--rcp-text-soft);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rcp-select-chevron svg {
+  width: 17px;
+  height: 17px;
+}
+
+.rcp-hint {
+  margin: 0;
+  font-size: 0.77rem;
+  color: var(--rcp-text-soft);
+}
+
+.rcp-hint strong {
+  color: var(--rcp-navy-deep);
+  font-weight: 600;
+}
+
+.rcp-error {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--rcp-error);
+}
+
+/* ── D. Submit Button ──────────────────────────────────────────────────── */
+.rcp-submit-btn {
+  margin-top: 0.25rem;
+  width: 100%;
+  height: 48px;
+  border: 1px solid var(--rcp-navy-deep);
+  border-bottom: 2.5px solid var(--rcp-gold);
+  border-radius: 9px;
+  background: var(--rcp-navy-deep);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.1s ease;
+}
+
+.rcp-submit-btn:hover:not(:disabled) {
+  background: var(--rcp-navy);
+  box-shadow: 0 6px 16px rgba(16, 39, 107, 0.22);
+}
+
+.rcp-submit-btn:focus-visible {
+  outline: 2px solid var(--rcp-gold);
+  outline-offset: 2px;
+}
+
+.rcp-submit-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.rcp-submit-btn:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.rcp-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: var(--rcp-gold);
+  border-radius: 50%;
+  animation: rcp-spin 0.7s linear infinite;
+}
+
+@keyframes rcp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── E. Supporting Information ─────────────────────────────────────────── */
+.rcp-support {
+  margin-top: 1.25rem;
+  text-align: center;
+  padding: 0 0.5rem;
+}
+
+.rcp-support-note {
+  margin: 0;
+  font-size: 0.81rem;
+  color: var(--rcp-text-muted);
+}
+
+.rcp-support-help {
+  margin: 0.35rem 0 0;
+  font-size: 0.79rem;
+  color: var(--rcp-text-soft);
+}
+
+/* ── F. Footer ─────────────────────────────────────────────────────────── */
+.rcp-footer {
+  margin-top: auto;
+  padding: 1.25rem 1rem 1.4rem;
+  text-align: center;
+  border-top: 1px solid var(--rcp-border);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.rcp-footer-school {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--rcp-navy-deep);
+}
+
+.rcp-footer-motto {
+  margin: 0.15rem 0 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--rcp-gold-dark);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rcp-footer-copy {
+  margin: 0.35rem 0 0;
+  font-size: 0.73rem;
+  color: var(--rcp-text-soft);
+}
+
+/* ── Responsive Adjustments ────────────────────────────────────────────── */
+@media screen and (max-width: 600px) {
+  .rcp-header {
+    padding: 0.95rem 1rem 0;
+  }
+
+  .rcp-brand {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .rcp-brand-text {
+    text-align: center;
+  }
+
+  .rcp-logo {
+    width: 56px;
+    height: 48px;
+  }
+
+  .rcp-school-name {
+    font-size: 1.02rem;
+  }
+
+  .rcp-main {
+    padding: 1.5rem 0.9rem 1.75rem;
+  }
+
+  .rcp-welcome-title {
+    font-size: 1.42rem;
+  }
+
+  .rcp-welcome-text {
+    font-size: 0.86rem;
+  }
+
+  .rcp-card {
+    padding: 1.35rem 1.1rem;
+    border-radius: 12px;
+  }
+
+  .rcp-input {
+    font-size: 1rem; /* Prevents iOS auto-zoom on focus */
+  }
+}

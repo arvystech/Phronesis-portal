@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Phronesis-Sunesis School of Excellence — Student Result Checker Portal" />
+  <title>Student Result Checker · Phronesis-Sunesis School of Excellence</title>
+  <link rel="icon" type="image/svg+xml" href="../admin/assets/images/icons/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="result-checker.css" />
+</head>
+<body>
+
+  <div class="rcp-shell">
+
+    <!-- ══ A. SCHOOL IDENTITY / HEADER ══════════════════════════════════ -->
+    <header class="rcp-header">
+      <div class="rcp-brand">
+        <img
+          src="../admin/assets/images/logo/logo.png"
+          alt="Phronesis-Sunesis School of Excellence Logo"
+          class="rcp-logo"
+        />
+        <div class="rcp-brand-text">
+          <h1 class="rcp-school-name">PHRONESIS-SUNESIS SCHOOL OF EXCELLENCE</h1>
+          <p class="rcp-school-motto">MODELLING EXCELLENCE</p>
+        </div>
+      </div>
+      <div class="rcp-gold-divider" aria-hidden="true"></div>
+    </header>
+
+    <!-- ══ MAIN CENTERED CONTENT ════════════════════════════════════════ -->
+    <main class="rcp-main">
+
+      <!-- B. WELCOME SECTION -->
+      <section class="rcp-welcome" aria-labelledby="welcomeHeading">
+        <div class="rcp-welcome-badge" aria-hidden="true">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </div>
+        <h2 id="welcomeHeading" class="rcp-welcome-title">Check Your Academic Results</h2>
+        <p class="rcp-welcome-text">
+          Welcome to the Phronesis-Sunesis Student Result Portal. Enter your registration details below to securely access your academic performance.
+        </p>
+      </section>
+
+      <!-- C. RESULT CHECKING FORM CARD -->
+      <section class="rcp-card" aria-label="Result Checker Form">
+        <form id="resultCheckerForm" class="rcp-form" novalidate>
+
+          <!-- Form-level status / error feedback -->
+          <div id="formStatusAlert" class="rcp-alert" role="alert" aria-live="polite" hidden>
+            <svg class="rcp-alert-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span id="formStatusMessage"></span>
+          </div>
+
+          <!-- 1. Student Registration Number -->
+          <div class="rcp-field" id="regNoField">
+            <label for="registrationNumber" class="rcp-label">
+              Registration Number <span class="rcp-required" aria-hidden="true">*</span>
+            </label>
+            <div class="rcp-input-wrap">
+              <span class="rcp-input-icon" aria-hidden="true">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+                </svg>
+              </span>
+              <input
+                id="registrationNumber"
+                name="registrationNumber"
+                type="text"
+                class="rcp-input"
+                placeholder="Enter your registration number"
+                autocomplete="username"
+                required
+                aria-describedby="regNoHint regNoError"
+              />
+            </div>
+            <p id="regNoHint" class="rcp-hint">Example format: <strong>PSS-J/2025/042</strong></p>
+            <p id="regNoError" class="rcp-error" role="alert" hidden></p>
+          </div>
+
+          <!-- 2. Result PIN -->
+          <div class="rcp-field" id="pinField">
+            <label for="resultPin" class="rcp-label">
+              Result PIN <span class="rcp-required" aria-hidden="true">*</span>
+            </label>
+            <div class="rcp-input-wrap">
+              <span class="rcp-input-icon" aria-hidden="true">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </span>
+              <input
+                id="resultPin"
+                name="resultPin"
+                type="password"
+                class="rcp-input rcp-input-has-toggle"
+                placeholder="Enter your result PIN"
+                autocomplete="current-password"
+                required
+                aria-describedby="pinError"
+              />
+              <button
+                id="togglePinBtn"
+                type="button"
+                class="rcp-pin-toggle"
+                aria-label="Show Result PIN"
+                aria-pressed="false"
+                title="Show Result PIN"
+              >
+                <!-- Eye (Show) -->
+                <svg id="eyeIconShow" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <!-- Eye-off (Hide) -->
+                <svg id="eyeIconHide" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" hidden>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+            <p id="pinError" class="rcp-error" role="alert" hidden></p>
+          </div>
+
+          <!-- 3. Academic Session -->
+          <div class="rcp-field" id="sessionField">
+            <label for="academicSession" class="rcp-label">
+              Academic Session <span class="rcp-required" aria-hidden="true">*</span>
+            </label>
+            <div class="rcp-input-wrap rcp-select-wrap">
+              <span class="rcp-input-icon" aria-hidden="true">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </span>
+              <select
+                id="academicSession"
+                name="academicSession"
+                class="rcp-input rcp-select"
+                required
+                aria-describedby="sessionError"
+              >
+                <option value="2025/2026" selected>2025/2026 Academic Session</option>
+              </select>
+              <span class="rcp-select-chevron" aria-hidden="true">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </span>
+            </div>
+            <p id="sessionError" class="rcp-error" role="alert" hidden></p>
+          </div>
+
+          <!-- D. Submit Button -->
+          <button id="checkResultBtn" type="submit" class="rcp-submit-btn">
+            <span id="submitBtnSpinner" class="rcp-spinner" aria-hidden="true" hidden></span>
+            <span id="submitBtnText">CHECK RESULT</span>
+          </button>
+
+        </form>
+      </section>
+
+      <!-- E. SUPPORTING INFORMATION -->
+      <section class="rcp-support" aria-label="Result Access Guidance">
+        <p class="rcp-support-note">
+          Please ensure that your registration number and result PIN are correct before proceeding.
+        </p>
+        <p class="rcp-support-help">
+          Having trouble accessing your result? Please contact the school administration for assistance.
+        </p>
+      </section>
+
+    </main>
+
+    <!-- ══ F. FOOTER ════════════════════════════════════════════════════ -->
+    <footer class="rcp-footer">
+      <p class="rcp-footer-school">Phronesis-Sunesis School of Excellence</p>
+      <p class="rcp-footer-motto">MODELLING EXCELLENCE</p>
+      <p class="rcp-footer-copy">&copy; 2026 Phronesis-Sunesis. All Rights Reserved.</p>
+    </footer>
+
+  </div>
+
+  <script src="result-checker.js"></script>
+</body>
+</html>
