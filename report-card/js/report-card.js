@@ -220,8 +220,9 @@ function imageUrl(raw) {
   if (/^https?:\/\//i.test(path)) {
     try {
       const parsed = new URL(path);
-      if (parsed.hostname === 'portal.phronesis-sunesis.com.ng' && /^\/uploads\//i.test(parsed.pathname)) {
-        return `${uploadsBase}${parsed.pathname.replace(/^\/uploads\//i, '')}${parsed.search}${parsed.hash}`;
+      const uploadPath = parsed.pathname.match(/\/uploads\/(.+)$/i);
+      if (uploadPath) {
+        return `${uploadsBase}${uploadPath[1]}${parsed.search}${parsed.hash}`;
       }
       return path;
     } catch (_) {
