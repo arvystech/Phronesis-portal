@@ -263,7 +263,7 @@ body {
    ══════════════════════════════════════════════════════════════════════════ */
 .rc-header {
   display: grid;
-  grid-template-columns: 116px minmax(0, 1fr);
+  grid-template-columns: 150px minmax(0, 1fr);
   align-items: center;
   gap: 1rem;
   padding-bottom: 0.85rem;
@@ -286,8 +286,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 116px;
-  height: 100px;
+  width: 150px;
+  height: 130px;
   padding: 4px;
 }
 
@@ -299,7 +299,7 @@ body {
 
 .rc-school-details {
   text-align: center;
-  padding-right: 116px; /* Visually centers text across full sheet width */
+  padding-right: 150px; /* Visually centers text across full sheet width */
   min-width: 0;
 }
 
@@ -1143,8 +1143,8 @@ body {
 
   .rc-logo-box {
     margin: 0 auto;
-    width: 88px;
-    height: 78px;
+    width: 112px;
+    height: 98px;
   }
 
   .rc-student-section {
@@ -1452,19 +1452,19 @@ body {
   }
 
   .rc-header {
-    grid-template-columns: 78px minmax(0, 1fr);
+    grid-template-columns: 104px minmax(0, 1fr);
     padding-bottom: 0.45rem;
     margin-bottom: 0.48rem;
   }
 
   .rc-logo-box {
-    width: 78px;
-    height: 68px;
+    width: 104px;
+    height: 90px;
     padding: 2px;
   }
 
   .rc-school-details {
-    padding-right: 78px;
+    padding-right: 104px;
   }
 
   .rc-school-name {

@@ -59,6 +59,10 @@ function renderReportCard(data) {
   const position = rawPosition === '' ? '—' : `${formatPosition(rawPosition)}${outOf ? ` out of ${escapeHtml(outOf)}` : ''}`;
   const subjects = (Array.isArray(data.subjects) ? data.subjects : []).filter((subject) => !isNotOffered(subject)).map(normalizeSubject);
   const cumulative = normalizeCumulative(data.cumulativeReport || data.cumulative_report, subjects);
+  const hasClassPosition = classHasPositions(className);
+  const standing = hasClassPosition
+    ? position
+    : (cumulative.overallMaximum > 0 ? gradeDetails(cumulative.averagePercentage).remark : '—');
   const adminRemark = value(data, 'administratorRemark', 'administrator_remark') || value(student, 'administrator_remark', 'administratorRemark');
   const promotion = value(data, 'promotionDecision', 'promotion_decision') || value(student, 'promotion_decision', 'promotionDecision');
   const report = {
@@ -66,7 +70,7 @@ function renderReportCard(data) {
       fullName,
       admissionNo: admission,
       currentClass: className,
-      positionInClass: position,
+      positionInClass: standing,
       classTeacher: teacher,
       resumptionDate: '11th January, 2027',
       nextTermFee: '₦35,000',
@@ -94,6 +98,7 @@ function renderReportCard(data) {
   setText('studentFullName', report.student.fullName);
   setText('studentAdmissionNo', report.student.admissionNo || '—');
   setText('studentClass', report.student.currentClass || '—');
+  setText('studentPositionLabel', hasClassPosition ? 'POSITION IN CLASS' : 'PERFORMANCE');
   setText('studentPosition', report.student.positionInClass);
   setText('studentTeacher', report.student.classTeacher || '—');
   setText('studentResumption', report.student.resumptionDate);
@@ -195,6 +200,10 @@ function gradeDetails(total) {
   if (total >= 40) return { grade: 'E', remark: 'FAIR' };
   return { grade: 'F', remark: 'FAIL' };
 }
+function classHasPositions(className) {
+  const name = String(className || '').trim().toLowerCase();
+  return !/^(?:toddler|reception|nu(?:r)?sery\s*[12]|s{2,3}\s*[23])(?:\b|$)/i.test(name);
+}
 function isNotOffered(subject) { return subject.notOffered === true || subject.not_offered === true || subject.offered === false || ['not_offered', 'not-offered'].includes(String(subject.status || '').toLowerCase()); }
 function formatPosition(position) {
   if (typeof position === 'string' && /\d+(st|nd|rd|th)$/i.test(position.trim())) return position.trim();
@@ -207,8 +216,19 @@ function formatPosition(position) {
 function imageUrl(raw) {
   if (!raw) return '';
   const path = String(raw).trim();
-  if (/^https?:\/\//i.test(path) || path.startsWith('/')) return path;
-  return `/uploads/${path.replace(/^uploads\//i, '')}`;
+  const uploadsBase = 'https://api.phronesis-sunesis.com.ng/uploads/';
+  if (/^https?:\/\//i.test(path)) {
+    try {
+      const parsed = new URL(path);
+      if (parsed.hostname === 'portal.phronesis-sunesis.com.ng' && /^\/uploads\//i.test(parsed.pathname)) {
+        return `${uploadsBase}${parsed.pathname.replace(/^\/uploads\//i, '')}${parsed.search}${parsed.hash}`;
+      }
+      return path;
+    } catch (_) {
+      return path;
+    }
+  }
+  return `${uploadsBase}${path.replace(/^\/?uploads\//i, '')}`;
 }
 function setText(id, input) { const element = $(id); if (element) element.textContent = input == null || input === '' ? '—' : String(input); }
 

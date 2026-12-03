@@ -23,8 +23,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('pinsRows').addEventListener('click', handlePinAction);
   $('copyGeneratedPins').addEventListener('click', copyPins);
   $('downloadGeneratedPins').addEventListener('click', downloadPins);
-  $('printGeneratedPins').addEventListener('click', () => printPins(generatedPins, 'Generated result PINs'));
-  $('printListedPins').addEventListener('click', () => printPins(listedPins, 'Result PIN register'));
+  $('printGeneratedPins').addEventListener('click', printAllUnusedPins);
+  $('printListedPins').addEventListener('click', printAllUnusedPins);
   await Promise.all([loadPeriods(), loadPins()]);
 });
 
@@ -154,10 +154,44 @@ function downloadPins() {
   URL.revokeObjectURL(url);
 }
 
-function printPins(pins, title) {
+async function printAllUnusedPins() {
+  const printable = window.open('', '_blank');
+  if (!printable) return setMessage('Allow pop-ups to download the unused PIN cards.', 'error');
+  printable.document.write('<!doctype html><title>Preparing PIN cards</title><p style="font:16px Arial,sans-serif;padding:24px">Loading all unused PINs…</p>');
+  printable.document.close();
+  setMessage('Loading all unused PINs for the PDF…', 'success');
+
+  try {
+    const pins = [];
+    let requestedPage = 1;
+    let totalPages = 1;
+    do {
+      const response = await resultCheckerAPI.listPins({ page: requestedPage, limit: 100, status: 'unused' });
+      const data = objectData(response);
+      const batch = Array.isArray(data.pins) ? data.pins : Array.isArray(data.data?.pins) ? data.data.pins : [];
+      pins.push(...batch);
+      const pagination = data.pagination || data.data?.pagination || {};
+      totalPages = Math.max(1, Number(pagination.totalPages ?? pagination.total_pages ?? pagination.pages) || 1);
+      requestedPage += 1;
+    } while (requestedPage <= totalPages);
+
+    const printablePins = pins.filter((pin) => pinValue(pin));
+    if (!printablePins.length) {
+      printable.close();
+      return setMessage('There are no unused PIN values available to print.', 'error');
+    }
+    printPins(printablePins, 'All unused result PINs', printable);
+    setMessage(`Prepared ${printablePins.length} unused PIN cards. Choose Save as PDF in the print dialog.`, 'success');
+  } catch (error) {
+    printable.close();
+    setMessage(error.message || 'Could not load all unused PINs for printing.', 'error');
+  }
+}
+
+function printPins(pins, title, printableWindow = null) {
   pins = pins.filter((pin) => pinValue(pin));
   if (!pins.length) return setMessage('There are no PIN values to print on this page.', 'error');
-  const printable = window.open('', '_blank');
+  const printable = printableWindow || window.open('', '_blank');
   if (!printable) return setMessage('Allow pop-ups to print the PIN list.', 'error');
   printable.opener = null;
   const cards = pins.map((pin) => {
@@ -167,7 +201,9 @@ function printPins(pins, title) {
     const reference = pick(pin, 'pin_id', 'pinId');
     return `<article class="pin-card"><div class="card-top"><img src="/admin/assets/images/logo/logo.png" alt=""><div><strong>PHRONESIS-SUNESIS</strong><span>SCHOOL OF EXCELLENCE</span></div><i></i></div><div class="card-label">STUDENT RESULT ACCESS</div><h2>RESULT CHECK PIN</h2><div class="pin-code">${esc(pinValue(pin) || 'UNAVAILABLE')}</div><div class="card-period">${esc(period || 'Academic result access')}</div><div class="card-rule"></div><p>Visit <strong>${esc(RESULT_CHECKER_URL)}</strong> and enter your admission number, this PIN, session ID and term ID.</p><footer><span>Keep this PIN private</span><span>REF ${esc(reference)}</span></footer></article>`;
   }).join('');
+  printable.document.open();
   printable.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4 portrait;margin:11mm}*{box-sizing:border-box}body{margin:0;color:#13265f;font-family:Arial,Helvetica,sans-serif}.sheet-title{margin:0 0 8mm;font-size:15px;letter-spacing:.02em}.pin-grid{display:grid;grid-template-columns:1fr 1fr;gap:7mm}.pin-card{position:relative;min-height:76mm;padding:7mm;border:1px solid #d9d2bc;border-radius:4mm;background:linear-gradient(145deg,#fff 0%,#fffdf7 100%);break-inside:avoid;overflow:hidden}.pin-card:after{position:absolute;right:-15mm;top:-21mm;width:56mm;height:56mm;border:1px solid rgba(194,157,63,.25);border-radius:50%;content:""}.card-top{display:flex;align-items:center;gap:3mm;padding-bottom:3mm;border-bottom:1px solid #c5a34b}.card-top img{width:12mm;height:12mm;object-fit:contain}.card-top strong,.card-top span{display:block}.card-top strong{font-family:Georgia,serif;font-size:9pt;letter-spacing:.04em}.card-top span{margin-top:1mm;color:#69758e;font-size:6.5pt;letter-spacing:.14em}.card-top i{width:7mm;height:7mm;margin-left:auto;border-radius:50%;background:#c5a34b}.card-label{margin-top:5mm;color:#a47c20;font-size:6.5pt;font-weight:bold;letter-spacing:.2em}.pin-card h2{margin:1.5mm 0 3mm;font-family:Georgia,serif;font-size:14pt}.pin-code{padding:3.5mm 2mm;border-radius:2mm;background:#10276b;color:#fff;text-align:center;font-family:'Courier New',monospace;font-size:17pt;font-weight:bold;letter-spacing:.11em}.card-period{margin-top:3mm;color:#253968;text-align:center;font-size:8pt;font-weight:bold}.card-rule{height:1px;margin:4mm 0 2mm;background:#e7e9ed}.pin-card p{margin:0;color:#5c6880;font-size:7pt;line-height:1.5}.pin-card p strong{color:#1e326e}.pin-card footer{display:flex;justify-content:space-between;gap:3mm;margin-top:4mm;color:#93701f;font-size:6pt;font-weight:bold;letter-spacing:.08em;text-transform:uppercase}@media screen{body{max-width:210mm;margin:16px auto;padding:10mm;background:#f1f3f7}.sheet-title{color:#14275e}}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet-title{display:none}.pin-grid{gap:6mm}}</style></head><body><h1 class="sheet-title">${esc(title)} · ${pins.length} access cards</h1><main class="pin-grid">${cards}</main><script>window.onload=()=>window.print()<\/script></body></html>`);
+  printable.document.write('<style>@media print{.pin-grid{display:block;font-size:0}.pin-card{display:inline-block;vertical-align:top;width:calc(50% - 3mm);margin:0 3mm 6mm 0;font-size:initial;break-inside:avoid;page-break-inside:avoid}}</style>');
   printable.document.close();
 }
 
