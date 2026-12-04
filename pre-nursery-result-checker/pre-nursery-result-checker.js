@@ -11,6 +11,15 @@ const checkButton = document.getElementById('checkResultButton');
 const resultPanel = document.getElementById('resultPanel');
 
 document.getElementById('printResultButton').addEventListener('click', () => window.print());
+document.getElementById('togglePinVisibility').addEventListener('click', (event) => {
+  const pinInput = document.getElementById('pin');
+  const toggle = event.currentTarget;
+  const reveal = pinInput.type === 'password';
+  pinInput.type = reveal ? 'text' : 'password';
+  toggle.textContent = reveal ? 'Hide' : 'Show';
+  toggle.setAttribute('aria-label', reveal ? 'Hide PIN' : 'Show PIN');
+  toggle.setAttribute('aria-pressed', String(reveal));
+});
 loadPeriods();
 
 form.addEventListener('submit', async (event) => {
@@ -40,14 +49,14 @@ form.addEventListener('submit', async (event) => {
     const reportCard = data.reportCard || data.report_card || {};
     const report = reportCard.crecheReport || reportCard.creche_report || data.crecheReport || data.creche_report || reportCard;
     if (!hasCrecheFields(report)) {
-      throw new Error(data.message || 'A Creche progress report was not found for this student and academic period.');
+      throw new Error(data.message || 'A Pre-Nursery progress report was not found for this student and academic period.');
     }
     renderReport(report, reportCard, data);
     resultPanel.hidden = false;
     document.getElementById('resultNotice').textContent = `Report for ${read(reportCard, ['termName', 'term_name']) || selectedText(termSelect)} ${read(reportCard, ['sessionName', 'session_name']) ? `· ${read(reportCard, ['sessionName', 'session_name'])}` : ''}`;
     resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (error) {
-    showMessage(error.message || 'Could not check this Creche report.', true);
+    showMessage(error.message || 'Could not check this Pre-Nursery report.', true);
   } finally {
     checkButton.disabled = false;
     checkButton.textContent = 'Check result';
@@ -160,7 +169,7 @@ function errorMessage(body, status) {
   if (body.message || body.error) return body.message || body.error;
   if (Array.isArray(body.errors)) return body.errors.map((item) => item.message || item.msg || String(item)).join(' ');
   if (body.errors && typeof body.errors === 'object') return Object.values(body.errors).flat().join(' ');
-  if (status === 404) return 'No Creche report was found for that admission number, session, and term.';
+  if (status === 404) return 'No Pre-Nursery report was found for that admission number, session, and term.';
   if (status === 409) return 'This PIN has already been used for another student or academic period.';
   return 'The details could not be verified. Check your admission number, PIN, session, and term.';
 }

@@ -193,34 +193,46 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (pathname === '/creche-report') {
-    res.writeHead(301, { Location: '/creche-report/' + (parsedUrl.search || '') });
+  if (pathname === '/creche-report' || pathname === '/creche-report/') {
+    res.writeHead(301, { Location: '/pre-nursery-report/' + (parsedUrl.search || '') });
     res.end();
     return;
   }
 
-  if (pathname === '/creche-report/') {
-    return serveFile(res, path.join(__dirname, 'creche-report', 'index.html'));
-  }
-
-  if (pathname === '/creche-report/creche-report.css' || pathname === '/creche-report/creche-report.js') {
-    const assetName = path.basename(pathname);
-    return serveFile(res, path.join(__dirname, 'creche-report', assetName));
-  }
-
-  if (pathname === '/creche-result-checker') {
-    res.writeHead(301, { Location: '/creche-result-checker/' + (parsedUrl.search || '') });
+  if (pathname === '/pre-nursery-report') {
+    res.writeHead(301, { Location: '/pre-nursery-report/' + (parsedUrl.search || '') });
     res.end();
     return;
   }
 
-  if (pathname === '/creche-result-checker/') {
-    return serveFile(res, path.join(__dirname, 'creche-result-checker', 'index.html'));
+  if (pathname === '/pre-nursery-report/') {
+    return serveFile(res, path.join(__dirname, 'pre-nursery-report', 'index.html'));
   }
 
-  if (pathname === '/creche-result-checker/creche-result-checker.css' || pathname === '/creche-result-checker/creche-result-checker.js') {
+  if (pathname === '/pre-nursery-report/pre-nursery-report.css' || pathname === '/pre-nursery-report/pre-nursery-report.js') {
     const assetName = path.basename(pathname);
-    return serveFile(res, path.join(__dirname, 'creche-result-checker', assetName));
+    return serveFile(res, path.join(__dirname, 'pre-nursery-report', assetName));
+  }
+
+  if (pathname === '/creche-result-checker' || pathname === '/creche-result-checker/') {
+    res.writeHead(301, { Location: '/pre-nursery-result-checker/' + (parsedUrl.search || '') });
+    res.end();
+    return;
+  }
+
+  if (pathname === '/pre-nursery-result-checker') {
+    res.writeHead(301, { Location: '/pre-nursery-result-checker/' + (parsedUrl.search || '') });
+    res.end();
+    return;
+  }
+
+  if (pathname === '/pre-nursery-result-checker/') {
+    return serveFile(res, path.join(__dirname, 'pre-nursery-result-checker', 'index.html'));
+  }
+
+  if (pathname === '/pre-nursery-result-checker/pre-nursery-result-checker.css' || pathname === '/pre-nursery-result-checker/pre-nursery-result-checker.js') {
+    const assetName = path.basename(pathname);
+    return serveFile(res, path.join(__dirname, 'pre-nursery-result-checker', assetName));
   }
 
   // 3. Static assets: /admin/assets/* or /assets/* -> admin/assets/*

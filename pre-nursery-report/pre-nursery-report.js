@@ -99,9 +99,9 @@ form.addEventListener('submit', async (event) => {
   try {
     const response = await apiRequest('/creche-reports', { method: 'POST', body: payload });
     const saved = unwrap(response);
-    setMessage(saved.message || 'Creche report saved successfully. You can now print the report.', false);
+    setMessage(saved.message || 'Pre-Nursery report saved successfully. You can now print the report.', false);
   } catch (error) {
-    setMessage(error.message || 'Could not save the creche report.', true);
+    setMessage(error.message || 'Could not save the Pre-Nursery report.', true);
   } finally {
     saveButton.disabled = false;
     saveButton.textContent = 'Save report';
