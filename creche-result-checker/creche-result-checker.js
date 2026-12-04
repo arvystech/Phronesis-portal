@@ -103,6 +103,7 @@ function renderReport(report, reportCard, responseData) {
     || '—';
   const values = {
     childName: fullName,
+    admissionNumber: read(report, ['admissionNumber', 'admission_number']) || read(reportCard, ['admissionNumber', 'admission_number']) || read(student, ['admissionNumber', 'admission_number']) || document.getElementById('admissionNumber').value.trim(),
     age: read(report, ['age']) || '—',
     termName: read(reportCard, ['termName', 'term_name']) || read(responseData, ['termName', 'term_name']) || selectedText(termSelect),
     oralSpeechWork: read(report, ['oralSpeechWork', 'oral_speech_work']),
