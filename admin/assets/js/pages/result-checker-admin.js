@@ -116,22 +116,33 @@ function renderPin(pin) {
   const term = pick(pin, 'term_name', 'termName') || pick(pin.term || {}, 'term_name', 'termName', 'name') || '—';
   const student = pick(pin, 'admission_number', 'admissionNumber', 'student_name', 'studentName') || '—';
   const created = formatDate(pick(pin, 'created_at', 'createdAt'));
-  const canRevoke = id != null && status !== 'revoked';
-  return `<tr><td>${esc(id)}</td><td><code class="rc-pin-value">${esc(value || (pin.pinAvailable === false ? 'Unavailable' : 'Not returned'))}</code></td><td><span class="rc-pin-status" data-status="${esc(status)}">${esc(status)}</span></td><td>${esc(session)} / ${esc(term)}</td><td>${esc(student)}</td><td>${esc(created)}</td><td>${canRevoke ? `<button class="rc-revoke-button" type="button" data-revoke-pin="${esc(id)}">Revoke</button>` : '—'}</td></tr>`;
+  const canReset = id != null && status !== 'unused';
+  return `<tr><td>${esc(id)}</td><td><code class="rc-pin-value">${esc(value || (pin.pinAvailable === false ? 'Unavailable' : 'Not returned'))}</code></td><td><span class="rc-pin-status" data-status="${esc(status)}">${esc(status)}</span></td><td>${esc(session)} / ${esc(term)}</td><td>${esc(student)}</td><td>${esc(created)}</td><td>${canReset ? `<button class="rc-revoke-button" style="border-color:#d4b15a;color:#17338f" type="button" data-reset-pin="${esc(id)}">Reset for reuse</button>` : '—'}</td></tr>`;
 }
 
 async function handlePinAction(event) {
-  const button = event.target.closest('[data-revoke-pin]');
+  const button = event.target.closest('[data-reset-pin]');
   if (!button) return;
-  if (!window.confirm(`Revoke PIN ${button.dataset.revokePin}? This PIN will no longer be accepted.`)) return;
+  const pinId = button.dataset.resetPin;
+  if (!window.confirm(`Reset PIN ${pinId}? This clears its student and period assignment so it can be assigned again.`)) return;
   button.disabled = true;
   try {
-    await resultCheckerAPI.revokePin(button.dataset.revokePin);
-    setMessage(`PIN ${button.dataset.revokePin} revoked.`, 'success');
+    await resultCheckerAPI.revokePin(pinId);
+    setMessage(`PIN ${pinId} reset and available for assignment again.`, 'success');
     await loadPins(page);
   } catch (error) {
     button.disabled = false;
-    setMessage(error.message || 'Could not revoke this PIN.', 'error');
+    const payload = error.response?.data || {};
+    const code = payload.code || payload.errorCode || payload.error;
+    if (error.response?.status === 409 && code === 'PIN_ALREADY_UNUSED') {
+      setMessage(`PIN ${pinId} is already unused and available for assignment.`, 'error');
+      await loadPins(page);
+    } else if (error.response?.status === 404 || code === 'PIN_NOT_FOUND') {
+      setMessage(`PIN ${pinId} could not be found. The PIN list has been refreshed.`, 'error');
+      await loadPins(page);
+    } else {
+      setMessage(error.message || 'Could not reset this PIN for reuse.', 'error');
+    }
   }
 }
 

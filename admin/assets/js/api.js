@@ -348,7 +348,7 @@ export const adminSecurityAPI = {
 export const resultCheckerAPI = {
   generatePins: (quantity) => client.post('/admin/result-checker/pins', { quantity }),
   listPins: (params = {}) => client.get('/admin/result-checker/pins', { params }),
-  revokePin: (pinId) => client.patch(`/admin/result-checker/pins/${encodeURIComponent(pinId)}/revoke`, {}),
+  revokePin: (pinId) => client.patch(`/admin/result-checker/pins/${encodeURIComponent(pinId)}/revoke`),
 };
 
 // ── Payments ───────────────────────────────────────────────────────────────
