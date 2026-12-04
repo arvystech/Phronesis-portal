@@ -11,15 +11,23 @@ let generatedPins = [];
 let listedPins = [];
 let sessions = [];
 let terms = [];
+let pinSearchTimer = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
   setupLayout('result-checker', 'Results Checker');
   if (!await requireAuth()) return;
   $('generatePinsForm').addEventListener('submit', generatePins);
-  $('refreshPins').addEventListener('click', () => loadPins());
+  $('refreshPins').addEventListener('click', () => refreshPinResults());
   $('previousPinsPage').addEventListener('click', () => { if (page > 1) loadPins(page - 1); });
   $('nextPinsPage').addEventListener('click', () => { if (page < totalPages) loadPins(page + 1); });
-  $('pinFilters').addEventListener('change', () => loadPins(1));
+  $('pinFilters').addEventListener('submit', (event) => event.preventDefault());
+  $('pinFilters').addEventListener('change', (event) => {
+    if (event.target.id !== 'pinSearch') refreshPinResults(1);
+  });
+  $('pinSearch').addEventListener('input', () => {
+    clearTimeout(pinSearchTimer);
+    pinSearchTimer = setTimeout(() => refreshPinResults(1), 250);
+  });
   $('pinsRows').addEventListener('click', handlePinAction);
   $('copyGeneratedPins').addEventListener('click', copyPins);
   $('downloadGeneratedPins').addEventListener('click', downloadPins);
@@ -108,6 +116,60 @@ async function loadPins(requestedPage = page) {
   }
 }
 
+function refreshPinResults(requestedPage = page) {
+  const query = $('pinSearch').value.trim();
+  if (query) return searchPins(query);
+  return loadPins(requestedPage);
+}
+
+async function searchPins(query) {
+  $('pinsRows').innerHTML = '<tr><td colspan="7" class="rc-admin-empty">Searching all PIN pages…</td></tr>';
+  $('previousPinsPage').disabled = true;
+  $('nextPinsPage').disabled = true;
+  try {
+    const allPins = [];
+    let requestedPage = 1;
+    let searchTotalPages = 1;
+    let total = null;
+    do {
+      const response = await resultCheckerAPI.listPins({
+        page: requestedPage,
+        limit: 100,
+        sessionId: $('filterSession').value,
+        termId: $('filterTerm').value,
+        status: $('filterStatus').value,
+      });
+      const data = objectData(response);
+      const batch = Array.isArray(data.pins) ? data.pins : Array.isArray(data.data?.pins) ? data.data.pins : [];
+      allPins.push(...batch);
+      const pagination = data.pagination || data.data?.pagination || {};
+      searchTotalPages = Math.max(1, Number(pagination.totalPages ?? pagination.total_pages ?? pagination.pages) || 1);
+      if (pagination.total != null) total = Number(pagination.total);
+      requestedPage += 1;
+    } while (requestedPage <= searchTotalPages);
+
+    const normalizedQuery = query.toLowerCase();
+    const matches = allPins.filter((pin) => {
+      const pinText = pinValue(pin).toLowerCase();
+      const admission = String(pick(pin, 'admission_number', 'admissionNumber') || '').toLowerCase();
+      return pinText.includes(normalizedQuery) || admission.includes(normalizedQuery);
+    });
+    listedPins = matches;
+    page = 1;
+    totalPages = 1;
+    $('pinsPageSummary').textContent = `${matches.length} match${matches.length === 1 ? '' : 'es'} for “${query}”${total != null ? ` · searched ${total} PINs` : ` · searched ${allPins.length} PINs`}`;
+    $('previousPinsPage').disabled = true;
+    $('nextPinsPage').disabled = true;
+    $('pinsRows').innerHTML = matches.length
+      ? matches.map(renderPin).join('')
+      : '<tr><td colspan="7" class="rc-admin-empty">No PIN or admission number matches this search.</td></tr>';
+  } catch (error) {
+    listedPins = [];
+    $('pinsRows').innerHTML = `<tr><td colspan="7" class="rc-admin-empty">${esc(error.message || 'Could not search PINs.')}</td></tr>`;
+    setMessage(error.message || 'Could not search PINs.', 'error');
+  }
+}
+
 function renderPin(pin) {
   const id = pick(pin, 'pin_id', 'pinId', 'id');
   const status = String(pick(pin, 'status', 'pin_status') || (pin.revoked ? 'revoked' : pin.used ? 'used' : 'unused')).toLowerCase();
@@ -129,17 +191,17 @@ async function handlePinAction(event) {
   try {
     await resultCheckerAPI.revokePin(pinId);
     setMessage(`PIN ${pinId} reset and available for assignment again.`, 'success');
-    await loadPins(page);
+    await refreshPinResults(page);
   } catch (error) {
     button.disabled = false;
     const payload = error.response?.data || {};
     const code = payload.code || payload.errorCode || payload.error;
     if (error.response?.status === 409 && code === 'PIN_ALREADY_UNUSED') {
       setMessage(`PIN ${pinId} is already unused and available for assignment.`, 'error');
-      await loadPins(page);
+      await refreshPinResults(page);
     } else if (error.response?.status === 404 || code === 'PIN_NOT_FOUND') {
       setMessage(`PIN ${pinId} could not be found. The PIN list has been refreshed.`, 'error');
-      await loadPins(page);
+      await refreshPinResults(page);
     } else {
       setMessage(error.message || 'Could not reset this PIN for reuse.', 'error');
     }

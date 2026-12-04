@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/admin/assets/css/global.css">
   <link rel="stylesheet" href="/admin/assets/css/components.css">
   <link rel="stylesheet" href="/admin/assets/css/result-checker-admin.css">
+  <link rel="stylesheet" href="/admin/assets/css/result-checker-search.css">
 </head>
 <body class="bg-warm-white text-text-dark font-sans antialiased">
   <div class="flex h-screen overflow-hidden bg-warm-white">
@@ -33,6 +34,7 @@
           <section class="rc-admin-card" aria-labelledby="pinListTitle">
             <div class="rc-list-heading"><div><p class="rc-admin-eyebrow">PIN REGISTER</p><h3 id="pinListTitle">Generated PINs</h3><p>Printing always includes every unused PIN, regardless of the selected filters or current register page.</p></div><div class="rc-list-actions"><button id="printListedPins" class="rc-admin-button rc-admin-secondary" type="button">Print all unused / PDF</button><button id="refreshPins" class="rc-admin-button rc-admin-secondary" type="button">Refresh</button></div></div>
             <form id="pinFilters" class="rc-pin-filters">
+              <label class="rc-pin-search-field" for="pinSearch">Search PIN or admission number<input id="pinSearch" type="search" placeholder="Enter PIN or admission number" autocomplete="off"></label>
               <label>Session<select id="filterSession"><option value="">All sessions</option></select></label>
               <label>Term<select id="filterTerm"><option value="">All terms</option></select></label>
               <label>Status<select id="filterStatus"><option value="">All statuses</option><option value="unused">Unused</option><option value="used">Used</option><option value="revoked">Revoked</option></select></label>
