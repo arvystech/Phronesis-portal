@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Secure Creche progress report checker">
+  <title>Creche Result Checker · Phronesis-Sunesis</title>
+  <link rel="icon" type="image/svg+xml" href="/admin/assets/images/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/creche-report/creche-report.css">
+  <link rel="stylesheet" href="/creche-result-checker/creche-result-checker.css">
+</head>
+<body>
+  <main class="cr-page">
+    <header class="cr-page-heading">
+      <div class="cr-brand"><img src="/admin/assets/images/logo/logo.png" alt=""><span><strong>PHRONESIS-SUNESIS</strong><small>SCHOOL OF EXCELLENCE</small></span></div>
+      <p class="cr-eyebrow">EARLY YEARS</p>
+      <h1>Creche result checker</h1>
+      <p class="cr-intro">Enter the learner’s admission number and result PIN, then select the session and term to view the Creche progress report.</p>
+    </header>
+
+    <div id="checkerMessage" class="cr-message" role="alert" aria-live="polite" hidden></div>
+
+    <section class="cr-form-panel" aria-labelledby="checkerFormHeading">
+      <div class="cr-panel-heading"><div><p class="cr-eyebrow">SECURE RESULT ACCESS</p><h2 id="checkerFormHeading">Check a Creche report</h2></div></div>
+      <form id="crecheCheckerForm" novalidate>
+        <div class="cr-fields cr-fields-two">
+          <label class="cr-field" for="admissionNumber"><span>Admission number <b>*</b></span><input id="admissionNumber" name="admissionNumber" required maxlength="50" autocomplete="username" placeholder="Enter admission number"></label>
+          <label class="cr-field" for="pin"><span>Result PIN <b>*</b></span><input id="pin" name="pin" type="password" required autocomplete="current-password" placeholder="Enter result PIN"></label>
+          <label class="cr-field" for="sessionId"><span>Academic session <b>*</b></span><select id="sessionId" name="sessionId" required disabled><option value="">Loading sessions…</option></select></label>
+          <label class="cr-field" for="termId"><span>Academic term <b>*</b></span><select id="termId" name="termId" required disabled><option value="">Loading terms…</option></select></label>
+        </div>
+        <div class="cr-actions"><button id="checkResultButton" class="cr-button cr-button-primary" type="submit" disabled>Check result</button></div>
+      </form>
+    </section>
+
+    <section id="resultPanel" class="cr-result-panel" aria-live="polite" hidden>
+      <div class="cr-result-actions"><p id="resultNotice" role="status"></p><button id="printResultButton" class="cr-button cr-button-secondary" type="button">Print / Save as PDF</button></div>
+      <article class="cr-report" aria-label="Creche progress report">
+        <div class="cr-report-topline"></div>
+        <header class="cr-report-heading">
+          <img src="/admin/assets/images/logo/logo.png" alt="Phronesis-Sunesis crest">
+          <div><p class="cr-report-school">PHRONESIS-SUNESIS SCHOOL OF EXCELLENCE</p><p class="cr-report-motto">MODELLING EXCELLENCE</p></div>
+        </header>
+        <div class="cr-report-meta"><div><strong>NAME</strong><span data-print="childName">—</span></div><div><strong>AGE</strong><span data-print="age">—</span></div><div><strong>TERM</strong><span data-print="termName">—</span></div></div>
+        <dl class="cr-observations">
+          <div><dt>ORAL SPEECH WORK</dt><dd data-print="oralSpeechWork">—</dd></div>
+          <div><dt>INDEPENDENCE</dt><dd data-print="independence">—</dd></div>
+          <div><dt>CONTROL OF MOVEMENT</dt><dd data-print="controlOfMovement">—</dd></div>
+          <div><dt>ORAL NUMBER WORK</dt><dd data-print="oralNumberWork">—</dd></div>
+          <div><dt>RESPONSIBILITY</dt><dd data-print="responsibility">—</dd></div>
+          <div><dt>SOCIABILITY</dt><dd data-print="sociability">—</dd></div>
+          <div><dt>NURSERY RHYMES</dt><dd data-print="nurseryRhymes">—</dd></div>
+          <div><dt>SINGING</dt><dd data-print="singing">—</dd></div>
+          <div><dt>GAMES</dt><dd data-print="games">—</dd></div>
+          <div><dt>CLASS TEACHER’S REMARKS</dt><dd data-print="teacherRemarks">—</dd></div>
+        </dl>
+        <div class="cr-report-footer-grid">
+          <div><strong>CONDUCT</strong><span data-print="conduct">—</span></div>
+          <div><strong>SCHOOL CLOSES</strong><span data-print="schoolCloses">—</span></div>
+          <div><strong>SCHOOL RE-OPENS</strong><span data-print="schoolReopens">—</span></div>
+          <div><strong>NEXT TERM’S FEES</strong><span data-print="nextTermFee">—</span></div>
+        </div>
+        <div class="cr-approval-footer">
+          <div class="cr-admin-signature"><span class="cr-signature-label">ADMINISTRATOR</span><img src="/report-card/assets/mr%20cent_065308.png" alt="Administrator’s signature"><strong>Mr. Isaac Centurion</strong></div>
+          <div class="cr-official-stamp" aria-label="Official school seal">
+            <svg viewBox="0 0 140 140" fill="none" aria-hidden="true"><circle cx="70" cy="70" r="65" fill="rgba(250,244,227,.35)" stroke="#10276B" stroke-width="3"/><circle cx="70" cy="70" r="59" stroke="#D4B15A" stroke-width="1.8"/><circle cx="70" cy="70" r="55" stroke="#10276B" stroke-width="1" stroke-dasharray="2.5 2"/><circle cx="70" cy="70" r="35" stroke="#D4B15A" stroke-width="1.5" fill="rgba(255,255,255,.65)"/><defs><path id="crecheResultStampTop" d="M 21,70 A 49,49 0 1,1 119,70"/><path id="crecheResultStampBottom" d="M 122,70 A 52,52 0 1,1 18,70"/></defs><text fill="#10276B" font-size="8.2" font-weight="800" font-family="Arial,sans-serif" letter-spacing="1.1"><textPath href="#crecheResultStampTop" startOffset="50%" text-anchor="middle">★ PHRONESIS-SUNESIS ★</textPath></text><text fill="#991B1B" font-size="5.6" font-weight="800" font-family="Arial,sans-serif" letter-spacing=".3"><textPath href="#crecheResultStampBottom" startOffset="50%" text-anchor="middle">OFFICE OF SCHOOL ADMINISTRATOR</textPath></text></svg>
+            <img src="/admin/assets/images/logo/logo.png" alt="" class="cr-stamp-logo"><span>APPROVED</span>
+          </div>
+        </div>
+        <p class="cr-print-footnote">Phronesis-Sunesis School of Excellence · MODELLING EXCELLENCE</p>
+      </article>
+    </section>
+  </main>
+  <script src="/creche-result-checker/creche-result-checker.js"></script>
+</body>
+</html>

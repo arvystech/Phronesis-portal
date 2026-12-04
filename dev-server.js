@@ -193,6 +193,36 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (pathname === '/creche-report') {
+    res.writeHead(301, { Location: '/creche-report/' + (parsedUrl.search || '') });
+    res.end();
+    return;
+  }
+
+  if (pathname === '/creche-report/') {
+    return serveFile(res, path.join(__dirname, 'creche-report', 'index.html'));
+  }
+
+  if (pathname === '/creche-report/creche-report.css' || pathname === '/creche-report/creche-report.js') {
+    const assetName = path.basename(pathname);
+    return serveFile(res, path.join(__dirname, 'creche-report', assetName));
+  }
+
+  if (pathname === '/creche-result-checker') {
+    res.writeHead(301, { Location: '/creche-result-checker/' + (parsedUrl.search || '') });
+    res.end();
+    return;
+  }
+
+  if (pathname === '/creche-result-checker/') {
+    return serveFile(res, path.join(__dirname, 'creche-result-checker', 'index.html'));
+  }
+
+  if (pathname === '/creche-result-checker/creche-result-checker.css' || pathname === '/creche-result-checker/creche-result-checker.js') {
+    const assetName = path.basename(pathname);
+    return serveFile(res, path.join(__dirname, 'creche-result-checker', assetName));
+  }
+
   // 3. Static assets: /admin/assets/* or /assets/* -> admin/assets/*
   if (pathname.startsWith('/admin/assets/')) {
     const relPath = pathname.replace(/^\/admin\/assets\//, '');

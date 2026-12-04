@@ -12,6 +12,10 @@
   RewriteRule ^result-checker$ /result-checker/ [R=301,L,QSA]
   RewriteRule ^result-checker/result-checker\.html$ /result-checker/ [R=301,L,QSA]
   RewriteRule ^result-checker/?$ result-checker/result-checker.html [L,QSA]
+  RewriteRule ^creche-report$ /creche-report/ [R=301,L,QSA]
+  RewriteRule ^creche-report/$ creche-report/index.html [L,QSA]
+  RewriteRule ^creche-result-checker$ /creche-result-checker/ [R=301,L,QSA]
+  RewriteRule ^creche-result-checker/$ creche-result-checker/index.html [L,QSA]
 
   # Admin root lands on the admin dashboard even though /admin is a directory.
   RewriteRule ^admin/?$ admin/dashboard.html [L,QSA]
